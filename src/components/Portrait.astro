@@ -1,0 +1,40 @@
+---
+// Retrato de un abogado. Sin foto: composición neutra con sus iniciales y la columna del monograma.
+// No imita una fotografía ni una silueta humana.
+import type { Lawyer } from '../data/team';
+interface Props { lawyer: Lawyer; index?: number; eager?: boolean; work?: boolean }
+const { lawyer, index = 0, eager = false, work = false } = Astro.props;
+const src = work ? lawyer.photoWork : lawyer.photo;
+---
+<figure class:list={['portrait', { empty: !src }]} data-portrait>
+  {src ? (
+    <img data-portrait-in src={src} alt={`Retrato de ${lawyer.name}, ${lawyer.role.toLowerCase()} de Pérez Abogados`} width="1200" height="1500" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  ) : (
+    <div class="neutral" data-portrait-in aria-hidden="true">
+      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id={`pg-${index}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#E3D5C3" stop-opacity=".9" /><stop offset="1" stop-color="#8F7655" stop-opacity=".55" />
+          </linearGradient>
+        </defs>
+        <g class="flutes" stroke="#E3D5C3">
+          {[150, 172, 194, 216, 238, 260].map((x) => <line x1={x} y1="90" x2={x} y2="430" />)}
+        </g>
+        <rect x="128" y="70" width="154" height="10" fill={`url(#pg-${index})`} opacity=".55" />
+        <rect x="118" y="430" width="174" height="10" fill={`url(#pg-${index})`} opacity=".55" />
+        <text x="200" y="285" text-anchor="middle">{lawyer.initials}</text>
+      </svg>
+      <span class="n">PZ—0{index + 1}</span>
+    </div>
+  )}
+</figure>
+<style>
+  .portrait { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink); }
+  .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .neutral { position: absolute; inset: 0; background: radial-gradient(70% 60% at 30% 20%, #2a2a2f, #141518 75%); }
+  .neutral::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgb(0 0 0 / .35)); }
+  .neutral svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flutes line { stroke-width: 1; opacity: .16; }
+  text { font: 300 150px/1 var(--serif); fill: #1a1b1f; stroke: #e3d5c3; stroke-width: 1.1; letter-spacing: .02em; opacity: .9; }
+  .n { position: absolute; left: 1rem; bottom: .9rem; z-index: 1; font: 500 .62rem var(--mono); letter-spacing: .16em; color: var(--bronze-light); }
+</style>

@@ -1,0 +1,83 @@
+---
+// Índice de publicaciones con búsqueda y filtro por materia.
+// La página solo se genera cuando hay al menos una publicación lista.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getPosts, fmtDate } from '../../lib/collections';
+import { areas } from '../../data/areas';
+import { lawyerBySlug } from '../../data/team';
+
+export async function getStaticPaths() {
+  return (await getPosts()).length ? [{ params: { index: undefined } }] : [];
+}
+const posts = await getPosts();
+const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? 'General';
+const used = areas.filter((a) => posts.some((p) => p.data.area === a.id));
+---
+<Base title="Publicaciones jurídicas · Pérez Abogados, Guayaquil" description="Análisis de reformas, comentarios de jurisprudencia y actualidad del Derecho ecuatoriano, por los abogados de Pérez Abogados.">
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { label: 'Publicaciones' }]} kicker="Observatorio jurídico" title="Publicaciones." lead="Reformas, jurisprudencia y procedimientos del Derecho ecuatoriano, explicados con claridad. Cada texto indica su fecha de revisión jurídica y enlaza las fuentes oficiales." />
+  <section class="sec ivory" aria-label="Listado de publicaciones" data-pubs>
+    <div class="wrap">
+      <div class="tools">
+        <label class="search"><span class="mono-label">Buscar</span><input type="search" placeholder="Título, norma o tema" data-q autocomplete="off" /></label>
+        <div class="filters" role="group" aria-label="Filtrar por materia">
+          <button type="button" aria-pressed="true" data-f="">Todas</button>
+          {used.map((a) => <button type="button" aria-pressed="false" data-f={a.id}>{a.short}</button>)}
+        </div>
+      </div>
+      <p class="count" aria-live="polite" data-count>{posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'}</p>
+      <ol class="list">
+        {posts.map((p) => (
+          <li data-area={p.data.area} data-text={`${p.data.title} ${p.data.summary} ${p.data.norms.join(' ')} ${p.data.type}`.toLowerCase()}>
+            <a href={`/publicaciones/${p.id}/`}>
+              <span class="meta"><time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time><span>{areaName(p.data.area)}</span><span>{p.data.type}</span>{p.data.draft && <span class="draft">Borrador</span>}</span>
+              <strong>{p.data.title}</strong>
+              <span class="sum">{p.data.summary}</span>
+              <span class="by">{lawyerBySlug(p.data.author)?.name ?? ''}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="empty" hidden data-empty>No hay publicaciones que coincidan con su búsqueda.</p>
+    </div>
+  </section>
+  <script>
+    import '../../scripts/area';
+    const root = document.querySelector<HTMLElement>('[data-pubs]')!;
+    const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-area]')];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-f]')];
+    let area = '';
+    const run = () => {
+      const t = q.value.trim().toLowerCase();
+      let n = 0;
+      items.forEach((li) => { const ok = (!area || li.dataset.area === area) && (!t || li.dataset.text!.includes(t)); li.hidden = !ok; if (ok) n++; });
+      root.querySelector('[data-count]')!.textContent = `${n} ${n === 1 ? 'publicación' : 'publicaciones'}`;
+      root.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+    };
+    q.addEventListener('input', run);
+    btns.forEach((b) => b.addEventListener('click', () => { area = b.dataset.f!; btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }));
+  </script>
+</Base>
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: end; justify-content: space-between; padding-bottom: 1.6rem; border-bottom: 1px solid var(--text); }
+  .search { display: grid; gap: .5rem; flex: 1 1 18rem; max-width: 28rem; }
+  .search .mono-label { color: var(--bronze-deep); }
+  .search input { min-height: 3rem; padding: 0 1rem; border: 1px solid var(--line-light); border-bottom-color: var(--text); background: rgb(255 255 255 / .45); font: inherit; color: var(--text); border-radius: 0; }
+  .search input:focus { outline: none; background: #fff; border-color: var(--text); }
+  .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .filters button { padding: .55rem .95rem; border: 1px solid var(--line-light); background: none; font: inherit; font-size: .88rem; color: var(--text); cursor: pointer; transition: background-color .3s, color .3s, border-color .3s; }
+  .filters button:hover { border-color: var(--bronze-deep); }
+  .filters button[aria-pressed='true'] { background: var(--text); color: var(--ivory); border-color: var(--text); }
+  .count { margin: 1.2rem 0 .5rem; font: 500 .7rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-light); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list a { display: grid; grid-template-columns: 14rem 1fr; grid-template-areas: 'meta title' 'meta sum' 'meta by'; gap: .4rem 3rem; padding: 2rem 0; border-bottom: 1px solid var(--line-light); text-decoration: none; transition: padding .5s var(--ease), background-color .5s; }
+  .list a:hover { padding-left: 1rem; background: rgb(255 255 255 / .25); }
+  .meta { grid-area: meta; display: grid; gap: .35rem; align-content: start; font: 500 .68rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--bronze-deep); }
+  .meta .draft { color: #9a3b2c; }
+  .list strong { grid-area: title; font: 400 clamp(1.6rem, 2.6vw, 2.3rem)/1.12 var(--serif); }
+  .sum { grid-area: sum; max-width: 64ch; color: var(--muted-light); }
+  .by { grid-area: by; font-size: .86rem; }
+  .empty { padding: 3rem 0; font: 400 1.4rem var(--serif); color: var(--muted-light); }
+  @media (max-width: 760px) { .list a { grid-template-columns: 1fr; grid-template-areas: 'meta' 'title' 'sum' 'by'; } .meta { grid-auto-flow: column; justify-content: start; gap: 1rem; } }
+</style>

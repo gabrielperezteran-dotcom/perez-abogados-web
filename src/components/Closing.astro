@@ -1,0 +1,41 @@
+---
+import SectionHead from './SectionHead.astro';
+const { n = '09' } = Astro.props as { n?: string };
+---
+<section class="sec ivory closing" id="consulta" data-quick-hide aria-labelledby="consulta-t">
+  <div class="wrap">
+    <SectionHead n={n} kicker="Consulta" code="Presencial o virtual" id="consulta-t">Solicite <em>una consulta.</em></SectionHead>
+    <div class="grid">
+      <div>
+        <p class="lead" data-reveal>Cuéntenos el área de su asunto, cómo prefiere la consulta y cuándo le viene bien. Solo pedimos datos de contacto: los detalles se tratan después, en la consulta.</p>
+        <div class="modes" data-stagger>
+          <div class="mode"><p class="mono-label">Presencial</p><h3>En Guayaquil</h3><p>Reunión en persona. El lugar se acuerda al confirmar la consulta.</p></div>
+          <div class="mode"><p class="mono-label">Virtual</p><h3>Por videollamada</h3><p>Desde cualquier lugar, con el mismo nivel de reserva.</p></div>
+        </div>
+        <a class="btn btn-ink" href="/consulta/">Solicitar consulta</a>
+      </div>
+      <ol class="steps" data-stagger>
+        <li><span>01</span><p><strong>Cuéntenos.</strong> Área, modalidad, disponibilidad y un medio de contacto. Dos minutos.</p></li>
+        <li><span>02</span><p><strong>Le llamamos.</strong> El despacho confirma si puede atender su asunto y fija día y hora.</p></li>
+        <li><span>03</span><p><strong>Conversamos.</strong> Se escucha su caso y se le explican las opciones, con sus riesgos.</p></li>
+      </ol>
+    </div>
+    <p class="pending">Enviar una solicitud no supone una cita confirmada ni establece una relación profesional con el despacho.</p>
+  </div>
+</section>
+<style>
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-top: 1rem; }
+  .lead { max-width: 46ch; font-size: 1.12rem; margin: 0 0 2rem; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.2rem; }
+  .mode { padding: 1.4rem; border: 1px solid var(--line-light); background: rgb(255 255 255 / .25); }
+  .mode .mono-label { margin: 0 0 .8rem; color: var(--bronze-deep); }
+  .mode h3 { margin: 0 0 .5rem; font: 400 1.6rem/1.1 var(--serif); }
+  .mode p:last-child { margin: 0; font-size: .92rem; color: var(--muted-light); }
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .steps li { display: grid; grid-template-columns: 3rem 1fr; padding: 1.3rem 0; border-bottom: 1px solid var(--line-light); }
+  .steps span { font: 500 .72rem/1.8 var(--mono); color: var(--bronze-deep); letter-spacing: .12em; }
+  .steps p { margin: 0; }
+  .steps strong { font-weight: 600; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .modes { grid-template-columns: 1fr; } }
+</style>

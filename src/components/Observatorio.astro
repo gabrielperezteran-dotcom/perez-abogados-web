@@ -1,0 +1,44 @@
+---
+// Observatorio jurídico en la portada: últimas publicaciones. Sin publicaciones listas, la sección no se muestra.
+import SectionHead from './SectionHead.astro';
+import { getPosts, fmtDate } from '../lib/collections';
+import { areas } from '../data/content';
+const posts = (await getPosts()).slice(0, 4);
+const areaName = (id: string) => areas.find((a) => a.id === id)?.short ?? 'General';
+---
+{posts.length > 0 && (
+<section class="sec dark obs" id="observatorio" aria-labelledby="obs-t">
+  <div class="wrap">
+    <SectionHead n="08" kicker="Publicaciones" code="Observatorio" id="obs-t">Observatorio <em>jurídico.</em></SectionHead>
+    <div class="obs-grid">
+      <div>
+        <p class="obs-lead" data-reveal>Reformas, jurisprudencia y procedimientos del Derecho ecuatoriano, explicados con claridad. Cada publicación indica su fecha de revisión jurídica y enlaza las fuentes oficiales.</p>
+        <a class="link obs-all" href="/publicaciones/">Todas las publicaciones</a>
+      </div>
+      <ol class="obs-list" data-flip>
+        {posts.map((p, i) => (
+          <li>
+            <a href={`/publicaciones/${p.id}/`}>
+              <span class="n">0{i + 1}</span>
+              <span class="name">{p.data.title}</span>
+              <span class="meta">{areaName(p.data.area)} · {fmtDate(p.data.date)}{p.data.draft && ' · Borrador'}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+)}
+<style>
+  .obs-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 3rem; margin-top: 1rem; }
+  .obs-lead { max-width: 34ch; font-size: 1.1rem; color: rgb(236 230 218 / .82); margin: 0 0 1.6rem; }
+  .obs-list { list-style: none; margin: 0; padding: 0; perspective: 900px; border-top: 1px solid var(--line-dark); }
+  .obs-list li { border-bottom: 1px solid var(--line-dark); transform-origin: 50% 0; }
+  .obs-list a { display: grid; grid-template-columns: 2.6rem 1fr; gap: .3rem 1rem; padding: 1.3rem 0; text-decoration: none; transition: padding .5s var(--ease); }
+  .obs-list a:hover { padding-left: .6rem; }
+  .n { grid-row: span 2; font: 500 .72rem/2.4 var(--mono); letter-spacing: .14em; color: var(--muted-dark); }
+  .name { font: 400 clamp(1.4rem, 2.4vw, 2.1rem)/1.15 var(--serif); }
+  .meta { font: 500 .66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-light); }
+  @media (max-width: 860px) { .obs-grid { grid-template-columns: 1fr; } }
+</style>

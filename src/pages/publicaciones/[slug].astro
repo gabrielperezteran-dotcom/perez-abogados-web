@@ -1,0 +1,86 @@
+---
+// Plantilla de cada publicación jurídica.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { render } from 'astro:content';
+import { getPosts, fmtDate, type Post } from '../../lib/collections';
+import { areas } from '../../data/areas';
+import { lawyerBySlug } from '../../data/team';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const area = areas.find((a) => a.id === d.area);
+const author = lawyerBySlug(d.author);
+const related = (await getPosts()).filter((p) => p.id !== post.id && p.data.area === d.area).slice(0, 3);
+const site = Astro.site!;
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary,
+  datePublished: d.date.toISOString(), dateModified: d.reviewed.toISOString(),
+  author: author ? { '@type': 'Person', name: author.name, url: new URL(`/abogados/${author.slug}/`, site).href } : undefined,
+  publisher: { '@id': new URL('/#despacho', site).href }, mainEntityOfPage: new URL(`/publicaciones/${post.id}/`, site).href,
+  ...(area ? { about: area.name } : {}),
+};
+---
+<Base title={`${d.title} · Pérez Abogados`} description={d.summary} jsonld={jsonld}>
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { href: '/publicaciones/', label: 'Publicaciones' }, { label: area?.short ?? 'General' }]} kicker={`${d.type} · ${area?.name ?? 'General'}`} title={d.title} lead={d.summary} />
+  <section class="sec ivory art" aria-label="Artículo">
+    <div class="wrap">
+      {d.draft && <p class="draft" role="note">Borrador: esta publicación no aparece en la web publicada.</p>}
+      <dl class="meta" data-stagger>
+        <div><dt>Autor</dt><dd>{author ? <a href={`/abogados/${author.slug}/`}>{author.name}</a> : 'Pérez Abogados'}</dd></div>
+        <div><dt>Publicado</dt><dd><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></dd></div>
+        <div><dt>Materia</dt><dd>{area ? <a href={`/areas/${area.id}/`}>{area.name}</a> : 'General'}</dd></div>
+        <div><dt>Revisión jurídica</dt><dd><time datetime={d.reviewed.toISOString()}>{fmtDate(d.reviewed)}</time></dd></div>
+      </dl>
+      <div class="cols">
+        <article class="body" data-reveal><Content /></article>
+        <aside class="side">
+          {d.norms.length > 0 && (<div class="box"><p class="mono-label">Normativa citada</p><ul>{d.norms.map((n) => <li>{n}</li>)}</ul></div>)}
+          {d.sources.length > 0 && (<div class="box"><p class="mono-label">Fuentes oficiales</p><ul>{d.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></li>)}</ul></div>)}
+          <p class="note">Información general, vigente a la fecha de revisión indicada. No constituye asesoramiento sobre un caso concreto.</p>
+          {area && <a class="btn btn-ink" href={`/consulta/?area=${area.id}`}>Consultar sobre {area.short.toLowerCase()}</a>}
+        </aside>
+      </div>
+    </div>
+  </section>
+  {related.length > 0 && (
+    <section class="sec stone" aria-labelledby="rel-t">
+      <div class="wrap">
+        <h2 id="rel-t" class="rel-h">Más sobre {area?.name.toLowerCase().replace('derecho', 'Derecho')}</h2>
+        <ul class="rel">{related.map((r) => <li><a href={`/publicaciones/${r.id}/`}><span>{fmtDate(r.data.date)}</span><strong>{r.data.title}</strong></a></li>)}</ul>
+      </div>
+    </section>
+  )}
+  <script>import '../../scripts/area';</script>
+</Base>
+<style>
+  .draft { margin: 0 0 2rem; padding: .8rem 1rem; border: 1px dashed #9a3b2c; color: #9a3b2c; font: 500 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2rem; margin: 0 0 3.5rem; border-top: 1px solid var(--text); }
+  .meta div { padding: 1rem 0; border-bottom: 1px solid var(--line-light); }
+  .meta dt { font: 500 .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bronze-deep); margin-bottom: .35rem; }
+  .meta dd { margin: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .body { max-width: 68ch; font-size: 1.1rem; line-height: 1.75; }
+  .body :global(p:first-child) { font: 400 1.45rem/1.5 var(--serif); }
+  .body :global(h2) { font: 400 clamp(1.7rem, 2.6vw, 2.2rem)/1.15 var(--serif); margin: 2.6rem 0 1rem; }
+  .body :global(h3) { font: 400 1.45rem/1.2 var(--serif); margin: 2rem 0 .8rem; }
+  .body :global(a) { color: var(--bronze-deep); }
+  .body :global(blockquote) { margin: 2rem 0; padding: .3rem 0 .3rem 1.4rem; border-left: 2px solid var(--bronze-deep); font: italic 400 1.35rem/1.5 var(--serif); }
+  .side { position: sticky; top: calc(var(--head) + 2rem); display: grid; gap: 1.2rem; }
+  .box { padding: 1.3rem; border: 1px solid var(--line-light); }
+  .box .mono-label { margin: 0 0 .8rem; color: var(--bronze-deep); }
+  .box ul { list-style: none; margin: 0; padding: 0; }
+  .box li { padding: .55rem 0; border-top: 1px solid var(--line-light); font-size: .92rem; }
+  .note { margin: 0; font-size: .82rem; color: var(--muted-light); }
+  .rel-h { font: 400 clamp(1.8rem, 3vw, 2.6rem)/1.1 var(--serif); margin: 0 0 1.6rem; }
+  .rel { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .rel a { display: grid; gap: .3rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line-light); text-decoration: none; }
+  .rel span { font: 500 .66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-deep); }
+  .rel strong { font: 400 1.5rem/1.2 var(--serif); }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .side { position: static; } .meta { grid-template-columns: 1fr 1fr; } }
+</style>

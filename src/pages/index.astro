@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import Despacho from '../components/Despacho.astro';
+import Trayectoria from '../components/Trayectoria.astro';
+import Orientador from '../components/Orientador.astro';
+import TheStructure from '../components/TheStructure.astro';
+import TheCase from '../components/TheCase.astro';
+import Team from '../components/Team.astro';
+import TheDefense from '../components/TheDefense.astro';
+import Business from '../components/Business.astro';
+import Observatorio from '../components/Observatorio.astro';
+import Closing from '../components/Closing.astro';
+import { areas } from '../data/content';
+import { getPosts } from '../lib/collections';
+const hasPosts = (await getPosts()).length > 0;
+// Datos estructurados del despacho. Sin dirección ni teléfono hasta que el despacho los confirme.
+const site = Astro.site!;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  '@id': new URL('/#despacho', site).href,
+  name: 'Pérez Abogados',
+  alternateName: 'Pérez Abogados · Estudio Jurídico',
+  description: 'Estudio jurídico en Guayaquil, Ecuador. Asesoramiento y defensa a personas y empresas en Derecho penal, constitucional, administrativo, civil y corporativo.',
+  url: new URL('/', site).href,
+  image: new URL('/og.jpg', site).href,
+  logo: new URL('/apple-touch-icon.png', site).href,
+  areaServed: { '@type': 'City', name: 'Guayaquil', containedInPlace: { '@type': 'Country', name: 'Ecuador' } },
+  knowsAbout: areas.map((a) => a.name),
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Áreas jurídicas', itemListElement: areas.map((a) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: a.name, url: new URL(`/areas/${a.id}/`, site).href } })) },
+};
+---
+<Base title="Pérez Abogados · Estudio Jurídico en Guayaquil, Ecuador" description="Pérez Abogados, estudio jurídico en Guayaquil: Derecho penal, constitucional, administrativo, civil y corporativo para personas y empresas. Consultas presenciales y virtuales." jsonld={jsonld}>
+  <Cover />
+  <Despacho />
+  <Trayectoria />
+  <Orientador />
+  <TheStructure />
+  <TheCase />
+  <Team />
+  <TheDefense />
+  <Business />
+  <Observatorio />
+  <Closing n={hasPosts ? '09' : '08'} />
+  <script>import '../scripts/motion';</script>
+</Base>

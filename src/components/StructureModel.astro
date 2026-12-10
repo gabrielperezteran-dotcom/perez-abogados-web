@@ -1,0 +1,61 @@
+---
+// El modelo de THE STRUCTURE: la base constitucional y los volúmenes de cada área (espacio de 600×600).
+// En la Home lo mueve scripts/structure.ts; en las páginas de área se fija en la pose de esa área (`pose`).
+import Box from './Box.astro';
+import { CAMS, OVER } from '../scripts/structure-poses';
+interface Props { pose?: string }
+const { pose } = Astro.props;
+let tiltStyle = '', spinStyle = '';
+if (pose) {
+  // Misma cuenta que place() en scripts/structure.ts; --k es el factor de escala según el ancho
+  const c = CAMS[pose] ?? OVER;
+  const th = (c.rot * Math.PI) / 180, dx = c.p[0] - 300, dy = c.p[1] - 300;
+  const x0 = -c.s * (dx * Math.cos(th) - dy * Math.sin(th));
+  const y0 = -c.s * (dx * Math.sin(th) + dy * Math.cos(th));
+  const lift = c.zc * c.s * Math.sin((c.tilt * Math.PI) / 180);
+  tiltStyle = `transform: translateY(calc(var(--k) * ${lift.toFixed(1)}px)) rotateX(${c.tilt}deg)`;
+  spinStyle = `transform: scale(var(--k)) translate(${x0.toFixed(1)}px, ${y0.toFixed(1)}px) rotate(${c.rot}deg) scale(${c.s})`;
+}
+const on = (id: string) => (pose === id ? 'vol on' : 'vol');
+---
+<div class="st-tilt" data-st-tilt style={tiltStyle}>
+  <div class="st-spin" data-st-spin style={spinStyle}>
+    <div class={on('constitucional')} data-area="constitucional"><Box x={40} y={40} w={520} d={520} h={22} /></div>
+    <svg class="st-lines" viewBox="0 0 600 600">
+      {['M300 300L128 128', 'M300 300L425 127', 'M300 300L190 395', 'M300 300L412 412'].map((d) => <path data-st-line pathLength="1" d={d} />)}
+      <circle cx="300" cy="300" r="6" />
+      <text x="92" y="200">I · PENAL</text>
+      <text x="334" y="200">III · ADMINISTRATIVO</text>
+      <text x="100" y="496">IV · CIVIL</text>
+      <text x="356" y="496">V · CORPORATIVO</text>
+      <text x="64" y="578">II · CONSTITUCIONAL — LA BASE</text>
+    </svg>
+    <div class={on('penal')} data-area="penal"><Box x={100} y={100} w={56} d={56} h={250} z={22} /><Box x={92} y={92} w={72} d={72} h={12} z={272} /></div>
+    <div class={on('administrativo')} data-area="administrativo"><Box x={350} y={110} w={34} d={34} h={170} z={22} /><Box x={466} y={110} w={34} d={34} h={170} z={22} /><Box x={340} y={104} w={170} d={46} h={26} z={192} /></div>
+    <div class={on('civil')} data-area="civil"><Box x={100} y={370} w={90} d={90} h={80} z={22} /><Box x={190} y={330} w={90} d={90} h={140} z={22} /></div>
+    <div class={on('corporativo')} data-area="corporativo">
+      <Box x={360} y={360} w={50} d={50} h={50} z={22} /><Box x={414} y={360} w={50} d={50} h={50} z={22} />
+      <Box x={360} y={414} w={50} d={50} h={50} z={22} /><Box x={414} y={414} w={50} d={50} h={50} z={22} />
+      <Box x={387} y={387} w={50} d={50} h={50} z={74} />
+    </div>
+  </div>
+</div>
+<style>
+  .st-tilt { position: absolute; left: 50%; top: 52%; transform-style: preserve-3d; --k: .8; }
+  .st-spin { position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; transform-style: preserve-3d; }
+  .st-lines { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(22.6px); pointer-events: none; overflow: visible; }
+  .st-lines path { fill: none; stroke: var(--bronze); stroke-width: 1.4; stroke-dasharray: 1; }
+  .st-lines circle { fill: var(--bronze-light); }
+  .st-lines text { font: 500 11px var(--mono); letter-spacing: .14em; fill: rgb(205 180 140 / .75); }
+  .vol { position: absolute; inset: 0; transform-style: preserve-3d; --top: #d7d0c3; --s: #b2ab9f; --e: #948e83; --n: #7d786f; --w: #857f75; }
+  :global([data-st]) .vol { cursor: pointer; }
+  .vol:global(.is-hover) { --top: #efe8da; --s: #c8c0b2; --e: #a8a194; }
+  .vol.on, .vol:global(.on) { --top: #e9d8b9; --s: #c4a67b; --e: #9f8259; --n: #86704f; --w: #8f7754; --edge: rgb(110 85 53 / .55); }
+  :global([data-active]) .vol:not(:global(.on)) { --top: #5d5a53; --s: #4b4944; --e: #41403b; --n: #393834; --w: #3d3c37; }
+  .vol[data-area='constitucional'] { --top: #24252b; --s: #36373e; --e: #2c2d33; --n: #27282d; --w: #2a2b31; --edge: rgb(205 180 140 / .25); --top-img: linear-gradient(rgb(205 180 140 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(205 180 140 / .08) 1px, transparent 1px); }
+  .vol[data-area='constitucional']:global(.is-hover) { --top: #2c2d34; }
+  .vol[data-area='constitucional']:global(.on) { --top: #2f2a22; --s: #6e5535; --e: #57432a; --edge: rgb(205 180 140 / .6); }
+  :global([data-active]) .vol[data-area='constitucional']:not(:global(.on)) { --top: #1d1e22; --s: #2a2b30; --e: #232428; }
+  @media (max-width: 1100px) { .st-tilt { --k: .7; } }
+  @media (max-width: 760px) { .st-tilt { --k: .5; } }
+</style>

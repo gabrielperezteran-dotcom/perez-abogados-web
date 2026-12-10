@@ -1,0 +1,100 @@
+---
+import Pending from './Pending.astro';
+import SectionHead from './SectionHead.astro';
+import StructureModel from './StructureModel.astro';
+import { areas } from '../data/content';
+---
+<section class="sec dark structure" id="areas" aria-labelledby="st-t">
+  <div class="wrap">
+    <SectionHead n="03" kicker="Áreas de práctica" code="The Structure" id="st-t">Cinco áreas del Derecho, <em>una sola estructura.</em></SectionHead>
+    <p class="st-lead" data-reveal>El despacho trabaja en Derecho penal, constitucional, administrativo, civil y corporativo. Seleccione un área para ver sus servicios principales o entre directamente en su página.</p>
+    <div class="st" data-st>
+      <div class="st-tabs" role="tablist" aria-label="Áreas de práctica">
+        <button role="tab" type="button" id="tab-overview" aria-selected="true" aria-controls="view-overview" data-tab="overview">Todas</button>
+        {areas.map((a) => (
+          <button role="tab" type="button" id={`tab-${a.id}`} aria-selected="false" aria-controls={`view-${a.id}`} tabindex="-1" data-tab={a.id}><span>{a.roman}</span>{a.short}</button>
+        ))}
+      </div>
+      <div class="st-body">
+        <div class="st-stage" aria-hidden="true">
+          <StructureModel />
+          <p class="st-hint">La Constitución es la base · cada área, un volumen</p>
+        </div>
+        <div class="st-panel">
+          <div class="st-view is-on" role="tabpanel" id="view-overview" aria-labelledby="tab-overview" data-view="overview">
+            <ul class="index">
+              {areas.map((a) => (
+                <li>
+                  <a href={`/areas/${a.id}/`}>
+                    <span class="i-n">{a.roman}</span>
+                    <span class="i-b"><strong>{a.name}</strong><span>{a.summary}</span></span>
+                    <span class="i-go" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {areas.map((a) => (
+            <div class="st-view" role="tabpanel" id={`view-${a.id}`} aria-labelledby={`tab-${a.id}`} data-view={a.id}>
+              <p class="st-form">{a.roman} · {a.form}</p>
+              <h3>{a.name}</h3>
+              <p class="st-intro">{a.lead}</p>
+              <h4>Servicios principales</h4>
+              <ul class="svc">{a.services.slice(0, 6).map((s) => <li>{s.t}</li>)}</ul>
+              <div class="st-actions">
+                <a class="btn" href={`/areas/${a.id}/`}>Ver el área completa</a>
+                <a class="link" href={`/consulta/?area=${a.id}`}>Consultar sobre esta área</a>
+              </div>
+            </div>
+          ))}
+          <Pending label="CONFIRMAR LOS SERVICIOS DE CADA ÁREA" where="PENDIENTE_APROBACION.md" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .index:has(a:hover) a:not(:hover) { opacity: .42; }
+  .st-lead { max-width: 52ch; margin: 0; font-size: 1.08rem; color: rgb(236 230 218 / .82); }
+  .st-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 2.5rem 0 0; border-bottom: 1px solid var(--line-dark); }
+  .st-tabs button { display: flex; gap: .6rem; align-items: baseline; padding: .9rem 1rem; background: none; border: 0; border-bottom: 1px solid transparent; margin-bottom: -1px; color: var(--muted-dark); font: 400 1.25rem/1 var(--serif); cursor: pointer; transition: color .3s, border-color .3s; }
+  .st-tabs button span { font: 500 .7rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  .st-tabs button:hover, .st-tabs button:global(.is-hover) { color: var(--ivory); }
+  .st-tabs button[aria-selected='true'] { color: var(--ivory); border-color: var(--bronze-light); }
+  .st-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); margin-top: 1.5rem; align-items: start; }
+  .st-stage { position: relative; height: min(66vh, 600px); perspective: 2200px; overflow: hidden; }
+  .st-hint { position: absolute; left: 0; bottom: .5rem; margin: 0; font: 500 .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .st-panel { display: grid; }
+  .st-view { grid-area: 1 / 1; }
+  :global(.js) .st-view:not(.is-on) { display: none; }
+  .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-dark); }
+  .index a { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .8rem; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--line-dark); text-decoration: none; transition: padding .45s var(--ease), background-color .3s, opacity .4s var(--ease); }
+  .index a:hover { padding-left: .6rem; }
+  .i-n { font: 500 .72rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  .i-b { display: grid; gap: .3rem; }
+  .i-b strong { font: 400 1.6rem/1.1 var(--serif); }
+  .i-b span { font-size: .9rem; color: var(--muted-dark); max-width: 46ch; }
+  .i-go { color: var(--bronze-light); transition: translate .45s var(--ease); }
+  .index a:hover .i-go { translate: .3rem 0; }
+  .st-form { margin: 0 0 .8rem; font: 500 .72rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--bronze-light); }
+  .st-view h3 { margin: 0 0 1rem; font: 400 clamp(2rem, 3.4vw, 3rem)/1.05 var(--serif); }
+  .st-intro { margin: 0 0 1.6rem; max-width: 44ch; color: rgb(236 230 218 / .85); }
+  h4 { margin: 0 0 .8rem; font: 500 .7rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .svc { list-style: none; margin: 0 0 2rem; padding: 0; border-top: 1px solid var(--line-dark); }
+  .svc li { padding: .6rem 0 .6rem 1.1rem; border-bottom: 1px solid var(--line-dark); position: relative; font-size: .96rem; }
+  .svc li::before { content: ''; position: absolute; left: 0; top: 1.15em; width: .5rem; height: 1px; background: var(--bronze-light); }
+  .st-actions { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+  .st-panel .pending { grid-row: 2; }
+  :global(html:not(.js)) .st-stage, :global(html:not(.js)) .st-tabs { display: none; }
+  :global(html:not(.js)) .st-view + .st-view { grid-area: auto; margin-top: 3rem; }
+  @media (max-width: 960px) {
+    .st-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 82%, transparent); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .st-tabs button { flex: none; font-size: 1.1rem; padding: .8rem .7rem; }
+    .st-body { grid-template-columns: 1fr; }
+    .st-stage { height: 80vw; max-height: 440px; }
+  }
+  @media (max-width: 560px) {
+    .st-stage { height: 104vw; }
+    .st-stage :global(.st-tilt) { top: 65%; --k: .42; }
+  }
+</style>

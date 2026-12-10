@@ -1,0 +1,49 @@
+---
+// Experiencia y casos. Solo se genera cuando hay casos autorizados y listos para publicar.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCases } from '../../lib/collections';
+import { areas } from '../../data/areas';
+
+export async function getStaticPaths() {
+  return (await getCases()).length ? [{ params: { index: undefined } }] : [];
+}
+const cases = await getCases();
+const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? 'General';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base title="Experiencia y casos · Pérez Abogados, Guayaquil" description="Asuntos en los que ha intervenido Pérez Abogados, publicados con autorización y sin datos que permitan identificar a las partes.">
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { label: 'Experiencia' }]} kicker="Experiencia y casos" title="Experiencia." lead="Una selección de asuntos en los que ha intervenido el despacho. Se publican solo con autorización y sin datos que permitan identificar a las personas o empresas." />
+  <section class="sec ivory" aria-label="Casos">
+    <div class="wrap">
+      <ol class="cases" data-stagger>
+        {cases.map((c, i) => (
+          <li>
+            <a href={`/experiencia/${c.id}/`}>
+              <span class="n">{pad(i + 1)}</span>
+              <span class="meta">{areaName(c.data.area)} · {c.data.kind}{c.data.year && ` · ${c.data.year}`}{c.data.draft && <b> · Borrador</b>}</span>
+              <strong>{c.data.title}</strong>
+              <span class="issue">{c.data.issue}</span>
+              <i aria-hidden="true">→</i>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="note">El resultado de un asunto depende de sus circunstancias y no anticipa el de otros casos.</p>
+    </div>
+  </section>
+  <script>import '../../scripts/area';</script>
+</Base>
+<style>
+  .cases { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .cases a { position: relative; display: grid; grid-template-columns: 4rem 1fr 2rem; grid-template-areas: 'n meta i' 'n title i' 'n issue i'; gap: .35rem 1.5rem; padding: 2rem 0; border-bottom: 1px solid var(--line-light); text-decoration: none; transition: padding .5s var(--ease), background-color .5s; }
+  .cases a:hover { padding-left: 1rem; background: rgb(255 255 255 / .25); }
+  .n { grid-area: n; font: 500 .72rem/2 var(--mono); color: var(--bronze-deep); }
+  .meta { grid-area: meta; font: 500 .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-deep); }
+  .meta b { color: #9a3b2c; font-weight: 500; }
+  strong { grid-area: title; font: 400 clamp(1.6rem, 2.6vw, 2.3rem)/1.12 var(--serif); }
+  .issue { grid-area: issue; color: var(--muted-light); max-width: 64ch; }
+  i { grid-area: i; align-self: center; font-style: normal; color: var(--bronze-deep); transition: transform .5s var(--ease); }
+  .cases a:hover i { transform: translateX(.4rem); }
+  .note { margin: 2rem 0 0; font-size: .82rem; color: var(--muted-light); }
+</style>

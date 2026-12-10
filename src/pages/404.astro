@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { areas } from '../data/content';
+---
+<Base title="Página no encontrada · Pérez Abogados" description="La página que busca no existe o ha cambiado de dirección.">
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { label: 'Página no encontrada' }]} kicker="Error 404 · Expediente no localizado" title="Esta página no está en el archivo." lead="Puede que la dirección haya cambiado o que el enlace esté incompleto. Estas son las páginas principales del despacho.">
+    <a class="btn" href="/">Volver al inicio</a>
+    <a class="link" href="/consulta/">Solicitar consulta</a>
+  </PageHero>
+  <section class="sec ivory">
+    <div class="wrap">
+      <p class="mono-label">Áreas jurídicas</p>
+      <ul class="idx">
+        {areas.map((a) => (
+          <li><a href={`/areas/${a.id}/`}><span>{a.roman}</span><strong>{a.name}</strong><i aria-hidden="true">→</i></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <script>import { initHeader } from '../scripts/site'; initHeader();</script>
+</Base>
+<style>
+  .mono-label { color: var(--bronze-deep); margin: 0 0 1.2rem; }
+  .idx { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); max-width: 48rem; }
+  .idx a { display: grid; grid-template-columns: 3rem 1fr auto; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--line-light); text-decoration: none; transition: padding .45s var(--ease), opacity .4s var(--ease); }
+  .idx:has(a:hover) a:not(:hover) { opacity: .45; }
+  .idx a:hover { padding-left: .6rem; }
+  .idx span { font: 500 .72rem var(--mono); color: var(--bronze-deep); letter-spacing: .12em; }
+  .idx strong { font: 400 clamp(1.4rem, 2.6vw, 1.9rem)/1.2 var(--serif); }
+  .idx i { font-style: normal; color: var(--bronze-deep); }
+</style>

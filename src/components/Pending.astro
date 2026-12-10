@@ -1,0 +1,17 @@
+---
+// Marca interna de contenido por completar. Solo se ve en desarrollo y en la versión de revisión.
+import { SHOW_PENDING } from '../lib/pending';
+interface Props { label: string; where?: string; inline?: boolean; tone?: 'light' | 'dark' }
+const { label, where, inline = false, tone } = Astro.props;
+---
+{SHOW_PENDING && (
+  inline
+    ? <span class:list={['pd', 'pd-inline', tone]}>[POR COMPLETAR: {label}]</span>
+    : <div class:list={['pd', tone]} role="note"><strong>[POR COMPLETAR: {label}]</strong>{where && <small>{where}</small>}<slot /></div>
+)}
+<style>
+  .pd { display: grid; gap: .35rem; margin: 1rem 0; padding: .9rem 1rem; border: 1px dashed currentColor; font: 500 .68rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #9a6b2c; background: rgb(205 180 140 / .08); }
+  .pd.dark { color: var(--bronze-light); }
+  .pd small { font-size: .62rem; text-transform: none; letter-spacing: .02em; opacity: .8; }
+  .pd-inline { display: inline-block; margin: 0; padding: .15rem .45rem; }
+</style>

@@ -1,0 +1,198 @@
+---
+// Perfil individual de cada abogado. Cada bloque se publica solo cuando tiene datos reales (src/data/team.ts).
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Portrait from '../../components/Portrait.astro';
+import Pending from '../../components/Pending.astro';
+import { team, type Lawyer, type Degree, type Role } from '../../data/team';
+import { areas } from '../../data/areas';
+import { SHOW_PENDING } from '../../lib/pending';
+
+export function getStaticPaths() {
+  return team.map((lawyer, i) => ({ params: { slug: lawyer.slug }, props: { lawyer, index: i } }));
+}
+interface Props { lawyer: Lawyer; index: number }
+const { lawyer, index } = Astro.props;
+const others = team.filter((l) => l.slug !== lawyer.slug);
+const led = areas.filter((a) => lawyer.areas.includes(a.id));
+const pad = (n: number) => String(n).padStart(2, '0');
+
+type Block =
+  | { id: string; title: string; kind: 'prose'; items: string[]; pending: string }
+  | { id: string; title: string; kind: 'degrees'; items: Degree[]; pending: string }
+  | { id: string; title: string; kind: 'roles'; items: Role[]; pending: string }
+  | { id: string; title: string; kind: 'list'; items: string[]; pending: string }
+  | { id: string; title: string; kind: 'pubs'; items: Lawyer['publications']; pending: string }
+  | { id: string; title: string; kind: 'recs'; items: Lawyer['recognitions']; pending: string };
+const all: Block[] = [
+  { id: 'perfil', title: 'Perfil profesional', kind: 'prose', items: lawyer.bio, pending: 'BIOGRAFÍA PROFESIONAL' },
+  { id: 'formacion', title: 'Formación universitaria', kind: 'degrees', items: lawyer.degrees, pending: 'FORMACIÓN UNIVERSITARIA' },
+  { id: 'posgrado', title: 'Másteres y posgrados', kind: 'degrees', items: lawyer.postgraduate, pending: 'ESTUDIOS DE POSGRADO' },
+  { id: 'especializacion', title: 'Especializaciones', kind: 'list', items: lawyer.specializations, pending: 'ESPECIALIZACIONES Y CERTIFICACIONES' },
+  { id: 'trayectoria', title: 'Trayectoria profesional', kind: 'roles', items: lawyer.career, pending: 'TRAYECTORIA PROFESIONAL' },
+  { id: 'instituciones', title: 'Experiencia institucional', kind: 'roles', items: lawyer.institutional, pending: 'EXPERIENCIA EN INSTITUCIONES' },
+  { id: 'litigio', title: 'Experiencia en litigio', kind: 'list', items: lawyer.litigation, pending: 'EXPERIENCIA EN LITIGIOS (SIN DATOS DE CLIENTES)' },
+  { id: 'publicaciones', title: 'Publicaciones', kind: 'pubs', items: lawyer.publications, pending: 'PUBLICACIONES' },
+  { id: 'academia', title: 'Docencia y ponencias', kind: 'roles', items: lawyer.academic, pending: 'PARTICIPACIONES ACADÉMICAS' },
+  { id: 'reconocimientos', title: 'Reconocimientos', kind: 'recs', items: lawyer.recognitions, pending: 'RECONOCIMIENTOS VERIFICABLES' },
+];
+// En la web publicada solo existen los bloques con contenido
+const blocks = all.filter((b) => b.items.length > 0 || SHOW_PENDING);
+const facts = [
+  led.length ? ['Áreas que dirige', led.map((a) => a.short).join(', ')] : null,
+  lawyer.languages.length ? ['Idiomas', lawyer.languages.join(', ')] : null,
+  lawyer.registration ? ['Matrícula profesional', lawyer.registration] : null,
+].filter(Boolean) as [string, string][];
+
+const site = Astro.site!;
+const url = new URL(`/abogados/${lawyer.slug}/`, site).href;
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'Person', name: lawyer.name, jobTitle: lawyer.role, url,
+    worksFor: { '@id': new URL('/#despacho', site).href },
+    ...(lawyer.photo ? { image: new URL(lawyer.photo, site).href } : {}),
+    ...(led.length ? { knowsAbout: led.map((a) => a.name) } : {}),
+    ...(lawyer.degrees.length ? { alumniOf: [...new Set([...lawyer.degrees, ...lawyer.postgraduate].map((d) => d.institution))].map((n) => ({ '@type': 'EducationalOrganization', name: n })) } : {}),
+    ...(lawyer.languages.length ? { knowsLanguage: lawyer.languages } : {}) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', site).href },
+    { '@type': 'ListItem', position: 2, name: 'Abogados', item: new URL('/#equipo', site).href },
+    { '@type': 'ListItem', position: 3, name: lawyer.name, item: url },
+  ] },
+];
+const lead = lawyer.headline ?? `${lawyer.role} de Pérez Abogados, estudio jurídico en Guayaquil, Ecuador.`;
+---
+<Base title={`${lawyer.name} · ${lawyer.role} · Pérez Abogados, Guayaquil`} description={`${lawyer.name}, ${lawyer.role.toLowerCase()} de Pérez Abogados en Guayaquil.${led.length ? ` Áreas: ${led.map((a) => a.short).join(', ')}.` : ''}`} jsonld={jsonld}>
+  <PageHero crumbs={[{ href: '/', label: 'Inicio' }, { href: '/#equipo', label: 'Abogados' }, { label: lawyer.name.split(' ').slice(0, 2).join(' ') }]} kicker={`${lawyer.role} · PZ—0${index + 1}`} title={lawyer.name} lead={lead}>
+    <a class="btn" href="/consulta/">Solicitar consulta</a>
+    {blocks.length > 0 && <a class="link" href={`#${blocks[0].id}`}>Ver trayectoria</a>}
+    <div slot="visual" class="hero-portrait"><Portrait lawyer={lawyer} index={index} eager /></div>
+  </PageHero>
+
+  <section class="sec ivory dossier" aria-label="Perfil">
+    <div class="wrap">
+      <div class="top">
+        <dl class="facts" data-stagger>
+          {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          <div><dt>Despacho</dt><dd>Pérez Abogados · Guayaquil</dd></div>
+        </dl>
+        {!lawyer.photo && <Pending label="FOTOGRAFÍA PROFESIONAL (VERTICAL 4:5)" where={`src/data/team.ts → photo · /public/equipo/`} />}
+        {!lawyer.headline && <Pending label="FRASE PROFESIONAL (headline)" where="src/data/team.ts → headline" />}
+        {!led.length && <Pending label="ÁREAS QUE DIRIGE" where="src/data/team.ts → areas" />}
+        {!lawyer.languages.length && <Pending label="IDIOMAS (OPCIONAL)" where="src/data/team.ts → languages" />}
+      </div>
+
+      {blocks.length > 0 && (
+        <nav class="toc" aria-label="Contenido del perfil">
+          <ol>{blocks.map((b, i) => <li><a href={`#${b.id}`}><span>{pad(i + 1)}</span>{b.title}</a></li>)}</ol>
+        </nav>
+      )}
+
+      {blocks.map((b, i) => (
+        <section class="blk" id={b.id} aria-labelledby={`${b.id}-t`}>
+          <header><span class="blk-n">{pad(i + 1)}</span><h2 id={`${b.id}-t`}>{b.title}</h2></header>
+          <div class="blk-body">
+            {b.items.length === 0 && <Pending label={b.pending} where={`src/data/team.ts → ${lawyer.slug}`} />}
+            {b.items.length === 0 && (
+              <ol class="tl ghost" aria-hidden="true">
+                {[1, 2].map(() => (
+                  <li><span class="yr">[AÑO]</span><div><h3>[{b.kind === 'pubs' ? 'TÍTULO DE LA PUBLICACIÓN' : b.kind === 'degrees' ? 'TÍTULO OBTENIDO' : b.kind === 'recs' ? 'RECONOCIMIENTO' : b.kind === 'prose' ? 'PÁRRAFO DE BIOGRAFÍA' : 'CARGO O EXPERIENCIA'}]</h3><p>[{b.kind === 'degrees' ? 'UNIVERSIDAD' : b.kind === 'pubs' ? 'REVISTA O EDITORIAL' : 'INSTITUCIÓN U ORGANIZACIÓN'}]</p></div></li>
+                ))}
+              </ol>
+            )}
+            {b.kind === 'prose' && <div class="prose" data-reveal>{b.items.map((p) => <p>{p}</p>)}</div>}
+            {b.kind === 'list' && <ul class="plain" data-stagger>{b.items.map((t) => <li>{t}</li>)}</ul>}
+            {b.kind === 'degrees' && (
+              <ol class="tl" data-stagger>{b.items.map((d) => <li><span class="yr">{d.year ?? ''}</span><div><h3>{d.title}</h3><p>{d.institution}</p>{d.note && <p class="note">{d.note}</p>}</div></li>)}</ol>
+            )}
+            {b.kind === 'roles' && (
+              <ol class="tl" data-stagger>{b.items.map((r) => <li><span class="yr">{r.period ?? ''}</span><div><h3>{r.position}</h3><p>{r.organization}</p>{r.note && <p class="note">{r.note}</p>}</div></li>)}</ol>
+            )}
+            {b.kind === 'pubs' && (
+              <ol class="pubs" data-stagger>{b.items.map((p) => <li><span class="yr">{p.year ?? ''}</span><div><h3>{p.url ? <a href={p.url} rel="noopener" target="_blank">{p.title}</a> : p.title}</h3>{p.venue && <p>{p.venue}</p>}</div></li>)}</ol>
+            )}
+            {b.kind === 'recs' && (
+              <ol class="tl" data-stagger>{b.items.map((r) => <li><span class="yr">{r.year ?? ''}</span><div><h3>{r.url ? <a href={r.url} rel="noopener" target="_blank">{r.title}</a> : r.title}</h3><p>{r.organization}</p></div></li>)}</ol>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  {led.length > 0 && (
+    <section class="sec stone" aria-labelledby="led-t">
+      <div class="wrap">
+        <p class="mono-label">Áreas que dirige</p>
+        <h2 id="led-t" class="led-h">Especialidades de <em>{lawyer.name.split(' ')[0]}.</em></h2>
+        <ul class="led" data-stagger>{led.map((a) => <li><a href={`/areas/${a.id}/`}><span>{a.roman}</span><strong>{a.name}</strong><small>{a.summary}</small></a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="sec dark cta" aria-labelledby="cta-t" data-quick-hide>
+    <div class="wrap">
+      <p class="mono-label">Consulta · presencial o virtual</p>
+      <h2 id="cta-t" data-split>Hable con el despacho.</h2>
+      <p class="cta-lead">Indíquenos el área de su asunto y un medio de contacto. El despacho le llamará para fijar la consulta.</p>
+      <a class="btn" href="/consulta/">Solicitar consulta</a>
+      {others.length > 0 && (
+        <nav class="pn" aria-label="Otros abogados">
+          {others.map((o) => <a href={`/abogados/${o.slug}/`}><span>Conozca también a</span>{o.name}</a>)}
+        </nav>
+      )}
+    </div>
+  </section>
+  <script>import '../../scripts/area';</script>
+</Base>
+<style>
+  .hero-portrait { position: absolute; inset: 0; display: grid; place-items: center; }
+  .hero-portrait :global(.portrait) { height: 100%; aspect-ratio: 4 / 5; width: auto; max-width: 100%; }
+  .top { display: grid; gap: .5rem; max-width: 60rem; }
+  .top :global(.pd) { margin: 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 2rem; margin: 0; border-top: 1px solid var(--text); }
+  .facts div { padding: 1rem 0; border-bottom: 1px solid var(--line-light); }
+  .facts dt { font: 500 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bronze-deep); margin-bottom: .4rem; }
+  .facts dd { margin: 0; font: 400 1.25rem/1.3 var(--serif); }
+  .toc { margin: 3.5rem 0 1rem; }
+  .toc ol { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; list-style: none; margin: 0; padding: 0; }
+  .toc a { display: inline-flex; gap: .5rem; padding: .35rem 0; font-size: .9rem; text-decoration: none; color: var(--muted-light); border-bottom: 1px solid transparent; transition: color .3s, border-color .3s; }
+  .toc a:hover { color: var(--text); border-color: var(--bronze-deep); }
+  .toc span { font: 500 .66rem/2 var(--mono); color: var(--bronze-deep); }
+  .blk { display: grid; grid-template-columns: minmax(12rem, 1fr) 2.2fr; gap: 1.5rem clamp(2rem, 5vw, 5rem); padding: clamp(2.5rem, 5vw, 4rem) 0; border-top: 1px solid var(--line-light); scroll-margin-top: calc(var(--head) + 1rem); }
+  .blk header { position: sticky; top: calc(var(--head) + 1.5rem); align-self: start; }
+  .blk-n { display: block; font: 500 .7rem var(--mono); letter-spacing: .14em; color: var(--bronze-deep); margin-bottom: .6rem; }
+  .blk h2 { margin: 0; font: 400 clamp(1.7rem, 2.6vw, 2.4rem)/1.1 var(--serif); }
+  .prose p { margin: 0 0 1.1rem; font-size: 1.08rem; max-width: 62ch; }
+  .prose p:first-child { font: 400 clamp(1.35rem, 2vw, 1.6rem)/1.4 var(--serif); }
+  .plain { list-style: none; margin: 0; padding: 0; }
+  .plain li { padding: .9rem 0; border-bottom: 1px solid var(--line-light); }
+  .tl, .pubs { list-style: none; margin: 0; padding: 0; }
+  .tl li, .pubs li { display: grid; grid-template-columns: 7rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line-light); }
+  .yr { font: 500 .72rem/2.2 var(--mono); letter-spacing: .1em; color: var(--bronze-deep); }
+  .tl h3, .pubs h3 { margin: 0 0 .2rem; font: 400 1.4rem/1.25 var(--serif); }
+  .tl p, .pubs p { margin: 0; color: var(--muted-light); }
+  .tl .note { margin-top: .4rem; font-size: .9rem; }
+  .ghost { opacity: .38; }
+  .ghost h3, .ghost p, .ghost .yr { font-family: var(--mono); font-size: .8rem; letter-spacing: .06em; }
+  .led-h { font: 400 clamp(2rem, 3.6vw, 3.2rem)/1.05 var(--serif); margin: .8rem 0 2rem; }
+  .led-h em { color: var(--bronze-deep); }
+  .led { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .led a { display: grid; gap: .5rem; height: 100%; padding: 1.4rem; border: 1px solid var(--line-light); text-decoration: none; transition: background-color .4s, border-color .4s; }
+  .led a:hover { background: rgb(255 255 255 / .35); border-color: var(--bronze-deep); }
+  .led span { font: 500 .7rem var(--mono); color: var(--bronze-deep); }
+  .led strong { font: 400 1.6rem/1.1 var(--serif); }
+  .led small { font-size: .9rem; color: var(--muted-light); }
+  .cta { text-align: left; }
+  .cta h2 { font: 400 clamp(2.3rem, 4.4vw, 4rem)/1.05 var(--serif); margin: 1rem 0; }
+  .cta-lead { max-width: 48ch; color: rgb(236 230 218 / .82); margin: 0 0 2rem; }
+  .pn { display: flex; gap: 2rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line-dark); }
+  .pn a { display: grid; gap: .4rem; text-decoration: none; font: 400 1.5rem var(--serif); }
+  .pn span { font: 500 .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .pn a:hover { color: var(--bronze-light); }
+  @media (max-width: 860px) {
+    .blk { grid-template-columns: 1fr; }
+    .blk header { position: static; }
+    .tl li, .pubs li { grid-template-columns: 1fr; gap: .2rem; }
+  }
+  @media (max-width: 960px) { .hero-portrait :global(.portrait) { height: 100%; } }
+</style>

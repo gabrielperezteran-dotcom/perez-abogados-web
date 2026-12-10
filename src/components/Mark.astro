@@ -1,0 +1,25 @@
+---
+// Monograma del logo, vectorizado a partir de la imagen entregada.
+import raw from '../assets/logo/mark.svg?raw';
+const d = raw.match(/ d="([^"]+)"/)![1];
+const { build = false, class: cls = '' } = Astro.props;
+---
+{build ? (
+  <svg class={cls} viewBox="-360 -340 1824 1480" aria-hidden="true">
+    <defs>
+      <clipPath id="clip-column"><rect class="rise" x="0" y="0" width="560" height="1072" /></clipPath>
+      <clipPath id="clip-bowl"><rect class="sweep" x="559" y="0" width="521" height="1072" /></clipPath>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F1E6D6" /><stop offset=".55" stop-color="#D3C1A8" /><stop offset="1" stop-color="#8F7655" />
+      </linearGradient>
+      <linearGradient id="arc-fade" gradientUnits="userSpaceOnUse" x1="0" y1="-312" x2="0" y2="968">
+        <stop offset="0" stop-color="#D3C1A8" /><stop offset="1" stop-color="#D3C1A8" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path class="arc" d="M -251 968 A 892 892 0 1 1 1355 968" fill="none" stroke="url(#arc-fade)" stroke-width="5" pathLength="1" />
+    <path clip-path="url(#clip-column)" fill="url(#metal)" fill-rule="evenodd" d={d} />
+    <path clip-path="url(#clip-bowl)" fill="url(#metal)" fill-rule="evenodd" d={d} />
+  </svg>
+) : (
+  <svg class={cls} viewBox="0 0 1080 1072" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={d} /></svg>
+)}

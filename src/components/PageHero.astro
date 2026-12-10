@@ -1,0 +1,46 @@
+---
+// Cabecera de las páginas internas: miga de pan, titular y, opcionalmente, una pieza visual a la derecha.
+interface Props { crumbs: { href?: string; label: string }[]; kicker: string; title: string; lead?: string; compact?: boolean }
+const { crumbs, kicker, title, lead, compact = false } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
+---
+<section class:list={['ph', { compact, 'has-visual': hasVisual }]} data-ph>
+  <div class="ph-grid">
+    <div class="ph-copy">
+      <nav aria-label="Ruta"><ol class="crumbs">
+        {crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
+      </ol></nav>
+      <p class="kicker" data-ph-in>{kicker}</p>
+      <h1 class="ph-title"><span class="mask"><span data-ph-up>{title}</span></span></h1>
+      {lead && <p class="ph-lead" data-ph-in>{lead}</p>}
+      <div class="ph-actions" data-ph-in><slot /></div>
+    </div>
+    {hasVisual && <div class="ph-visual" aria-hidden="true"><slot name="visual" /></div>}
+  </div>
+</section>
+<style>
+  .ph { position: relative; background: radial-gradient(80% 90% at 75% 30%, #18191d, var(--void) 70%); color: var(--ivory); padding: calc(var(--head) + clamp(2.5rem, 6vw, 5rem)) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; }
+  .ph.has-visual { min-height: min(88svh, 52rem); display: flex; align-items: center; }
+  .ph-grid { width: 100%; max-width: 96rem; margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; }
+  .has-visual .ph-grid { grid-template-columns: 1.05fr 1fr; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 2.2rem; padding: 0; font: 500 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .crumbs li + li::before { content: '/'; margin-right: .5rem; opacity: .5; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--ivory); }
+  .crumbs [aria-current] { color: var(--bronze-light); }
+  .kicker { margin: 0 0 1rem; font: 500 .72rem var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--bronze-light); }
+  .ph-title { margin: 0; font: 400 clamp(2.8rem, 6.4vw, 6rem)/1 var(--serif); letter-spacing: -.01em; max-width: 14ch; text-wrap: balance; }
+  .compact .ph-title { font-size: clamp(2.6rem, 5.4vw, 4.8rem); max-width: 18ch; }
+  .mask { display: block; overflow: hidden; padding-bottom: .08em; }
+  .mask > span { display: block; }
+  .ph-lead { max-width: 46ch; margin: 1.6rem 0 0; font-size: 1.15rem; color: rgb(236 230 218 / .85); }
+  .ph-actions { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-top: 2rem; }
+  .ph-actions:empty { display: none; }
+  .ph-copy { position: relative; z-index: 1; }
+  .ph-visual { position: relative; height: min(64vh, 560px); perspective: 2000px; overflow: hidden; }
+  @media (max-width: 960px) {
+    .has-visual .ph-grid { grid-template-columns: 1fr; }
+    .ph.has-visual { min-height: 0; }
+    .ph-visual { order: -1; height: 62vw; max-height: 340px; margin: -1rem 0 -1rem; }
+  }
+</style>

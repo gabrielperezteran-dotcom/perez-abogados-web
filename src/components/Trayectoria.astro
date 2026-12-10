@@ -1,0 +1,123 @@
+---
+// Prueba de confianza después de «El despacho»: cifras, casos destacados y formación del equipo.
+// Todo sale de datos reales (trust.ts, team.ts y casos autorizados). Si no hay nada, la sección no aparece.
+import Pending from './Pending.astro';
+import { figures } from '../data/trust';
+import { team } from '../data/team';
+import { areas } from '../data/areas';
+import { getCases } from '../lib/collections';
+import { SHOW_PENDING } from '../lib/pending';
+
+const cases = (await getCases()).filter((c) => !c.data.draft).slice(0, 3);
+const creds = team.flatMap((l) => l.postgraduate.map((d) => ({ ...d, who: l.name.split(' ')[0], slug: l.slug })));
+const areaName = (id: string) => areas.find((a) => a.id === id)?.short ?? 'General';
+const show = figures.length > 0 || cases.length > 0 || creds.length > 0;
+---
+{(show || SHOW_PENDING) && (
+  <section class="sec dark tray" id="trayectoria" aria-labelledby="tray-t">
+    <div class="wrap">
+      <p class="sh-row"><span class="sh-k">Trayectoria</span><i class="sh-line" aria-hidden="true"></i><span class="sh-code">Respaldo profesional</span></p>
+      <h2 id="tray-t" data-reveal>Experiencia que <em>respalda</em> cada consulta.</h2>
+
+      {figures.length > 0 && (
+        <dl class="figs">
+          {figures.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.prefix && <span class="fig-a">{f.prefix}</span>}<span data-count={f.value}>{f.value}</span>{f.suffix && <span class="fig-a">{f.suffix}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {figures.length === 0 && <Pending tone="dark" label="CIFRAS REALES DE TRAYECTORIA (años de ejercicio, asuntos dirigidos…)" where="src/data/trust.ts" />}
+
+      {(cases.length > 0 || creds.length > 0) && (
+        <div class="cols">
+          {cases.length > 0 && (
+            <div>
+              <p class="mono-label">Casos destacados</p>
+              <ol class="cases" data-stagger>
+                {cases.map((c) => (
+                  <li>
+                    <a href={`/experiencia/${c.id}/`}>
+                      <span class="meta">{areaName(c.data.area)}{c.data.year && ` · ${c.data.year}`}</span>
+                      <strong>{c.data.title}</strong>
+                      {c.data.result && <span class="res"><b>Resultado</b> {c.data.result}</span>}
+                      <span class="go" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <a class="all" href="/experiencia/">Ver toda la experiencia <span aria-hidden="true">→</span></a>
+              <p class="note">Casos publicados con autorización y sin datos que identifiquen a las partes.</p>
+            </div>
+          )}
+          {creds.length > 0 && (
+            <div>
+              <p class="mono-label">Formación del equipo</p>
+              <ul class="creds" data-stagger>
+                {creds.map((d) => (
+                  <li>
+                    <strong>{d.title}</strong>
+                    <span>{d.institution}{d.year && ` · ${d.year}`}</span>
+                    <a href={`/abogados/${d.slug}/`}>{d.who} <span aria-hidden="true">→</span></a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+      {cases.length === 0 && <Pending tone="dark" label="CASOS DESTACADOS (se muestran los 3 últimos casos autorizados)" where="src/content/experiencia/" />}
+    </div>
+  </section>
+)}
+<style>
+  .tray h2 { max-width: 18ch; }
+  .figs { display: grid; grid-template-columns: repeat(4, 1fr); margin: clamp(2.5rem, 5vw, 4rem) 0 0; border-top: 1px solid var(--line-dark); }
+  .figs div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .9rem; padding: 1.8rem clamp(1rem, 2.5vw, 2.2rem) 0 0; }
+  .figs div + div { padding-left: clamp(1rem, 2.5vw, 2.2rem); border-left: 1px solid var(--line-dark); }
+  .figs dd { margin: 0; font: 400 clamp(3.2rem, 6.4vw, 6rem)/.9 var(--serif); letter-spacing: -.02em; color: var(--champagne); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .fig-a { color: var(--bronze-light); font-size: .6em; vertical-align: .45em; }
+  .figs dt { max-width: 24ch; font: 500 .7rem/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .mono-label { margin: 0 0 1.2rem; color: var(--bronze-light); }
+  .cases, .creds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-dark); }
+  .cases a { position: relative; display: grid; gap: .45rem; padding: 1.5rem 3rem 1.5rem 0; border-bottom: 1px solid var(--line-dark); text-decoration: none; color: inherit; transition: padding .6s var(--ease), background-color .6s var(--ease); }
+  .cases a:hover { padding-left: 1rem; background-color: rgb(236 230 218 / .03); }
+  .meta { font: 500 .68rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bronze-light); }
+  .cases strong { font: 400 clamp(1.35rem, 2.2vw, 1.75rem)/1.2 var(--serif); }
+  .res { max-width: 56ch; font-size: .95rem; color: var(--muted-dark); }
+  .res b { font-weight: 500; color: var(--champagne); margin-right: .3rem; }
+  .go { position: absolute; right: .4rem; top: 50%; translate: 0 -50%; color: var(--bronze-light); transition: translate .6s var(--ease); }
+  .cases a:hover .go { translate: .4rem -50%; }
+  .all { display: inline-flex; gap: .6rem; margin-top: 1.6rem; padding-bottom: .2rem; color: var(--champagne); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+  .note { margin: 1.2rem 0 0; font-size: .82rem; color: var(--muted-dark); }
+  .creds li { display: grid; gap: .3rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line-dark); }
+  .creds strong { font: 400 1.3rem/1.2 var(--serif); }
+  .creds span { font-size: .9rem; color: var(--muted-dark); }
+  .creds a { justify-self: start; margin-top: .2rem; font: 500 .66rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--bronze-light); text-decoration: none; transition: color .3s; }
+  .creds a span { color: inherit; font-size: inherit; }
+  .creds a:hover { color: var(--champagne); }
+  @media (max-width: 900px) {
+    .figs { grid-template-columns: 1fr 1fr; }
+    .figs div + div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .figs div:nth-child(n + 3) { margin-top: 1.8rem; border-top: 1px solid var(--line-dark); }
+    .cols { grid-template-columns: 1fr; }
+  }
+</style>
+<script>
+  import { gsap, ScrollTrigger, $$, motionOk } from '../scripts/lib';
+  // Las cifras cuentan hacia arriba al entrar en pantalla; con movimiento reducido se quedan fijas.
+  if (motionOk) {
+    $$('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count);
+      const o = { v: 0 };
+      el.textContent = '0';
+      ScrollTrigger.create({
+        trigger: el, start: 'top 90%', once: true,
+        onEnter: () => gsap.to(o, { v: end, duration: 2.2, ease: 'expo.out', onUpdate: () => { el.textContent = String(Math.round(o.v)); } }),
+      });
+    });
+  }
+</script>

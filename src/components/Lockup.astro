@@ -1,0 +1,14 @@
+---
+// Logotipo «PÉREZ ABOGADOS»: el trazado de PÉREZ del logo entregado y ABOGADOS justificado al mismo ancho.
+import raw from '../assets/logo/word.svg?raw';
+const d = raw.match(/ d="([^"]+)"/)![1];
+const { class: cls = '' } = Astro.props;
+---
+<svg class:list={['lockup', cls]} viewBox="0 0 2848 880" role="img" aria-label="PÉREZ ABOGADOS">
+  <path data-lk-word fill="currentColor" fill-rule="evenodd" d={d} />
+  <text data-lk-sub x="10" y="862" textLength="2828" lengthAdjust="spacing">ABOGADOS</text>
+</svg>
+<style>
+  .lockup { overflow: visible; }
+  text { font: 500 318px 'Cormorant Garamond', Georgia, serif; fill: currentColor; }
+</style>

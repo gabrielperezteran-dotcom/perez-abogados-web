@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+---
+<Base title="Solicitud recibida · Pérez Abogados" description="Hemos recibido su solicitud de consulta." quick={false}>
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { href: '/consulta/', label: 'Consulta' }, { label: 'Recibida' }]} kicker="Solicitud recibida" title="Gracias. Hemos recibido su solicitud." lead="El despacho le contactará por el medio que indicó para confirmar si puede atender su asunto y proponerle día y hora.">
+    <a class="btn" href="/">Volver al inicio</a>
+    <a class="link" href="/#areas">Ver las áreas jurídicas</a>
+  </PageHero>
+  <section class="sec ivory">
+    <div class="wrap cols">
+      <div>
+        <div class="summary" data-summary hidden>
+          <p class="mono-label">Resumen de su solicitud</p>
+          <dl data-summary-list></dl>
+          <p class="hint">Si algún dato no es correcto, puede <a href="/consulta/">enviar una nueva solicitud</a>.</p>
+        </div>
+        <p class="mono-label">Qué pasa ahora</p>
+        <ol class="steps">
+          <li><span>01</span><p><strong>Revisamos su solicitud.</strong> El despacho comprueba el área y la disponibilidad que indicó.</p></li>
+          <li><span>02</span><p><strong>Le llamamos.</strong> Por el medio que eligió, para confirmar si puede atender su asunto y fijar día y hora.</p></li>
+          <li><span>03</span><p><strong>Conversamos.</strong> En persona, en Guayaquil, o por videollamada.</p></li>
+        </ol>
+      </div>
+      <div>
+        <p class="mono-label">Para la consulta, tenga a mano</p>
+        <ul class="ready">
+          <li>Su documento de identidad.</li>
+          <li>Los documentos relacionados con el asunto: contratos, notificaciones, resoluciones o escritos que haya recibido.</li>
+          <li>Las fechas importantes, sobre todo la de cualquier notificación o plazo.</li>
+          <li>Un breve resumen de lo ocurrido, en el orden en que pasó.</li>
+        </ul>
+        <div class="note">
+          <p class="mono-label">Importante</p>
+          <p>Esta confirmación indica solo que la solicitud ha llegado. <strong>No supone una cita confirmada ni establece una relación profesional con el despacho.</strong> La consulta quedará fijada cuando el despacho se la confirme.</p>
+          <p>Mientras tanto, no envíe documentos ni detalles de su asunto por otros medios: se revisarán en la consulta.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { initHeader } from '../../scripts/site';
+    initHeader();
+    // Muestra el resumen guardado al enviar el formulario (solo en esta pestaña)
+    try {
+      const data = JSON.parse(sessionStorage.getItem('consulta-resumen') ?? 'null') as Record<string, string> | null;
+      if (data) {
+        const list = document.querySelector('[data-summary-list]')!;
+        Object.entries(data).forEach(([k, v]) => {
+          if (!v) return;
+          const row = document.createElement('div');
+          const dt = document.createElement('dt'); dt.textContent = k;
+          const dd = document.createElement('dd'); dd.textContent = v;
+          row.append(dt, dd); list.append(row);
+        });
+        document.querySelector<HTMLElement>('[data-summary]')!.hidden = false;
+      }
+    } catch { /* sin resumen */ }
+  </script>
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .mono-label { color: var(--bronze-deep); margin: 0 0 1rem; }
+  .summary { margin-bottom: 3rem; padding: 1.4rem 1.6rem; border: 1px solid var(--line-light); background: rgb(255 255 255 / .3); }
+  .summary dl { margin: 0; }
+  .summary dl :global(div) { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--line-light); font-size: .95rem; }
+  .summary :global(dt) { color: var(--muted-light); }
+  .summary :global(dd) { margin: 0; }
+  .hint { margin: 1rem 0 0; font-size: .85rem; color: var(--muted-light); }
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .steps li { display: grid; grid-template-columns: 3rem 1fr; padding: 1.2rem 0; border-bottom: 1px solid var(--line-light); }
+  .steps span { font: 500 .72rem/1.8 var(--mono); color: var(--bronze-deep); letter-spacing: .12em; }
+  .steps p { margin: 0; }
+  .ready { margin: 0 0 3rem; padding: 0 0 0 1.1rem; }
+  .ready li { margin: 0 0 .7rem; padding-left: .3rem; }
+  .ready li::marker { color: var(--bronze-deep); }
+  .note p { max-width: 60ch; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .summary dl :global(div) { grid-template-columns: 7.5rem 1fr; } }
+</style>

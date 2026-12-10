@@ -1,0 +1,25 @@
+{
+  "name": "perez-estudio-juridico",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "build:revision": "astro build --mode revision --outDir dist-revision",
+    "build:demo": "astro build --mode demo --outDir dist-demo",
+    "dev:demo": "astro dev --mode demo --port 4323"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.4.14",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

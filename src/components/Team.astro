@@ -1,0 +1,64 @@
+---
+import SectionHead from './SectionHead.astro';
+import Portrait from './Portrait.astro';
+import Pending from './Pending.astro';
+import { team, teamPhoto, areas } from '../data/content';
+const areaName = (id: string) => areas.find((a) => a.id === id)?.short ?? id;
+---
+<section class="sec ivory team" id="equipo" aria-labelledby="equipo-t">
+  <div class="wrap">
+    <SectionHead n="05" kicker="Abogados" code="Profesionales" id="equipo-t">Los abogados <em>del despacho.</em></SectionHead>
+    <p class="t-lead" data-reveal>Cada asunto lo dirige personalmente un abogado del despacho, de la primera conversación a la última actuación. Conozca su formación, su trayectoria y las áreas que dirige.</p>
+    <Pending label="FRASE DE PRESENTACIÓN DEL EQUIPO" where="Confirmar el texto en PENDIENTE_APROBACION.md" />
+
+    {teamPhoto ? (
+      <figure class="together" data-portrait>
+        <img data-portrait-in src={teamPhoto.src} alt={teamPhoto.alt} loading="lazy" decoding="async" />
+      </figure>
+    ) : (
+      <Pending label="FOTOGRAFÍA CONJUNTA DE LOS DOS ABOGADOS" where="src/data/team.ts → teamPhoto (horizontal 3:2)" />
+    )}
+
+    <div class="people">
+      {team.map((p, i) => (
+        <article>
+          <a class="card" href={`/abogados/${p.slug}/`} aria-label={`Ver el perfil de ${p.name}`}>
+            <Portrait lawyer={p} index={i} />
+            <span class="go" aria-hidden="true">Ver perfil</span>
+          </a>
+          {!p.photo && <Pending label="FOTOGRAFÍA PROFESIONAL" inline />}
+          <h3><a href={`/abogados/${p.slug}/`}>{p.name}</a></h3>
+          <p class="role">{p.role}{p.headline && <> · <span>{p.headline}</span></>}</p>
+          {p.areas.length > 0 && <p class="areas">{p.areas.map(areaName).join(' · ')}</p>}
+          {p.postgraduate[0] ? (
+            <p class="deg">{p.postgraduate[0].title}<small>{p.postgraduate[0].institution}</small></p>
+          ) : p.degrees[0] && (
+            <p class="deg">{p.degrees[0].title}<small>{p.degrees[0].institution}</small></p>
+          )}
+          {!p.degrees.length && <Pending label="FORMACIÓN Y ÁREAS QUE DIRIGE" inline />}
+          <a class="link" href={`/abogados/${p.slug}/`}>Perfil completo</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .t-lead { max-width: 54ch; margin: 0; font-size: 1.08rem; }
+  .together { position: relative; margin: 3rem 0 0; aspect-ratio: 3 / 2; overflow: hidden; }
+  .together img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .people { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 6vw, 6rem); margin: 3.5rem auto 0; max-width: 56rem; align-items: start; }
+  article:nth-child(2) { margin-top: 7rem; }
+  .card { position: relative; display: block; overflow: hidden; }
+  .card :global(.portrait) { transition: transform 1.2s var(--ease); }
+  .card:hover :global(.portrait) { transform: scale(1.025); }
+  .go { position: absolute; right: 0; bottom: 0; padding: .7rem 1rem; font: 500 .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--champagne); transform: translateY(101%); transition: transform .6s var(--ease); }
+  .card:hover .go, .card:focus-visible .go { transform: none; }
+  h3 { font: 400 clamp(1.7rem, 3vw, 2.5rem)/1.1 var(--serif); margin: 1.6rem 0 .3rem; }
+  h3 a { text-decoration: none; }
+  .role { margin: 0 0 1rem; color: var(--bronze-deep); font: italic 400 1.25rem var(--serif); }
+  .role span { font-style: normal; }
+  .areas { margin: 0 0 .8rem; font: 500 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-light); }
+  .deg { display: grid; gap: .2rem; margin: 0 0 1rem; padding-top: .8rem; border-top: 1px solid var(--line-light); font-size: .95rem; }
+  .deg small { color: var(--muted-light); font-size: .85rem; }
+  @media (max-width: 700px) { .people { grid-template-columns: 1fr; gap: 4rem; } article:nth-child(2) { margin-top: 0; } }
+</style>

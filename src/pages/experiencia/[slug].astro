@@ -1,0 +1,66 @@
+---
+// Ficha de un caso: materia, contexto, problema jurídico, actuación, marco normativo y resultado.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { render } from 'astro:content';
+import { getCases, type Case } from '../../lib/collections';
+import { areas } from '../../data/areas';
+import { lawyerBySlug } from '../../data/team';
+
+export async function getStaticPaths() {
+  return (await getCases()).map((c) => ({ params: { slug: c.id }, props: { item: c } }));
+}
+interface Props { item: Case }
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+const area = areas.find((a) => a.id === d.area);
+const lawyers = d.lawyers.map(lawyerBySlug).filter((l) => l !== undefined);
+const rows: [string, string | string[]][] = [
+  ['Contexto del asunto', d.context],
+  ['Problema jurídico', d.issue],
+  ['Actuación profesional', d.action],
+  ...(d.norms.length ? [['Marco normativo', d.norms] as [string, string[]]] : []),
+  ...(d.result ? [['Resultado', d.result] as [string, string]] : []),
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base title={`${d.title} · Experiencia · Pérez Abogados`} description={d.issue}>
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { href: '/experiencia/', label: 'Experiencia' }, { label: area?.short ?? 'Caso' }]} kicker={`${area?.name ?? ''} · ${d.kind}${d.year ? ` · ${d.year}` : ''}`} title={d.title} />
+  <section class="sec ivory" aria-label="Ficha del caso">
+    <div class="wrap">
+      {d.draft && <p class="draft" role="note">Borrador: este caso no aparece en la web publicada.</p>}
+      <ol class="sheet">
+        {rows.map(([k, v], i) => (
+          <li data-reveal>
+            <header><span>{pad(i + 1)}</span><h2>{k}</h2></header>
+            {Array.isArray(v) ? <ul>{v.map((n) => <li>{n}</li>)}</ul> : <p>{v}</p>}
+          </li>
+        ))}
+      </ol>
+      <div class="body"><Content /></div>
+      <footer class="foot">
+        {lawyers.length > 0 && <p>Dirigido por {lawyers.map((l, i) => <>{i > 0 && ' y '}<a href={`/abogados/${l!.slug}/`}>{l!.name}</a></>)}</p>}
+        <p class="note">Publicado con autorización y sin datos que permitan identificar a las partes. El resultado de un asunto depende de sus circunstancias y no anticipa el de otros casos.</p>
+        {area && <a class="btn btn-ink" href={`/consulta/?area=${area.id}`}>Consultar sobre {area.short.toLowerCase()}</a>}
+      </footer>
+    </div>
+  </section>
+  <script>import '../../scripts/area';</script>
+</Base>
+<style>
+  .draft { margin: 0 0 2rem; padding: .8rem 1rem; border: 1px dashed #9a3b2c; color: #9a3b2c; font: 500 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .sheet { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+  .sheet > li { display: grid; grid-template-columns: minmax(12rem, 1fr) 2.2fr; gap: 1rem clamp(2rem, 5vw, 5rem); padding: 2.2rem 0; border-bottom: 1px solid var(--line-light); }
+  .sheet header span { display: block; font: 500 .7rem var(--mono); color: var(--bronze-deep); margin-bottom: .5rem; }
+  .sheet h2 { margin: 0; font: 400 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--serif); }
+  .sheet p { margin: 0; font-size: 1.08rem; max-width: 64ch; }
+  .sheet ul { list-style: none; margin: 0; padding: 0; }
+  .sheet ul li { padding: .5rem 0; border-bottom: 1px solid var(--line-light); }
+  .body:empty { display: none; }
+  .body { max-width: 68ch; margin-top: 2.5rem; font-size: 1.08rem; }
+  .foot { display: grid; gap: 1rem; justify-items: start; margin-top: 3rem; }
+  .foot p { margin: 0; }
+  .note { font-size: .82rem; color: var(--muted-light); max-width: 64ch; }
+  @media (max-width: 860px) { .sheet > li { grid-template-columns: 1fr; } }
+</style>

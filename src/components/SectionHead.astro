@@ -1,0 +1,8 @@
+---
+interface Props { n: string; kicker: string; code?: string; id: string; split?: boolean }
+const { n, kicker, code, id, split = true } = Astro.props;
+---
+<div class="sh">
+  <p class="sh-row"><span class="sh-n">§ {n}</span><span class="sh-k">{kicker}</span><i class="sh-line" aria-hidden="true"></i>{code && <span class="sh-code">{code}</span>}</p>
+  <h2 id={id} data-split={split ? '' : undefined}><slot /></h2>
+</div>

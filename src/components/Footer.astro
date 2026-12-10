@@ -1,0 +1,80 @@
+---
+import Lockup from './Lockup.astro';
+import Pending from './Pending.astro';
+import { areas, brand, team } from '../data/content';
+import { getPosts, getCases } from '../lib/collections';
+const has = { posts: (await getPosts()).length > 0, cases: (await getCases()).length > 0 };
+const links = [
+  { href: '/#despacho', label: 'El despacho' },
+  { href: '/#orientacion', label: '¿Qué área necesito?' },
+  { href: '/#empresas', label: 'Empresas' },
+  ...(has.cases ? [{ href: '/experiencia/', label: 'Experiencia' }] : []),
+  ...(has.posts ? [{ href: '/publicaciones/', label: 'Publicaciones' }] : []),
+];
+---
+<footer class="foot" data-quick-hide>
+  <ul class="f-trust" aria-label="Cómo atiende el despacho">
+    <li><span>01</span>Consulta presencial en Guayaquil</li>
+    <li><span>02</span>Consulta virtual por videollamada</li>
+    <li><span>03</span>Personas y empresas</li>
+    <li><span>04</span>Trato confidencial</li>
+  </ul>
+  <div class="wrap">
+    <div class="f-brand">
+      <Lockup class="f-lockup" />
+      <p class="f-desc">{brand.descriptor}</p>
+      <p class="f-tag">{brand.tagline[0]} <em>{brand.tagline[1]}</em></p>
+    </div>
+    <nav aria-label="Áreas jurídicas">
+      <p class="f-h">Áreas</p>
+      <ul>{areas.map((a) => <li><a href={`/areas/${a.id}/`}>{a.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="El despacho">
+      <p class="f-h">El despacho</p>
+      <ul>
+        {links.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        {team.map((l) => <li><a href={`/abogados/${l.slug}/`}>{l.name}</a></li>)}
+        <li><a href="/consulta/">Solicitar consulta</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="f-h">Contacto</p>
+      <p>{brand.city}</p>
+      <p>Consultas presenciales y por videollamada</p>
+      <Pending label="TELÉFONO Y CORREO DEL DESPACHO" tone="dark" />
+      <a class="btn btn-small" href="/consulta/">Solicitar consulta</a>
+    </div>
+    <div class="f-legal">
+      <p>La información de este sitio es general y no constituye asesoramiento jurídico. Su lectura no crea una relación profesional con el despacho.</p>
+      <p><a href="/privacidad/">Privacidad y datos personales</a> · © {new Date().getFullYear()} {brand.nameTitle}</p>
+      <Pending label="DENOMINACIÓN LEGAL Y RUC" tone="dark" />
+    </div>
+  </div>
+</footer>
+<style>
+  .f-trust { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; max-width: 96rem; margin: calc(clamp(4rem, 8vw, 6rem) * -.5) auto clamp(3rem, 6vw, 4.5rem); padding: 0 var(--gutter); }
+  .f-trust li { border-bottom: 1px solid var(--line-dark); }
+  .f-trust li { display: flex; gap: .8rem; align-items: baseline; padding: 1.4rem 1rem; font: 400 1.15rem/1.25 var(--serif); color: var(--ivory); }
+  .f-trust li:first-child { padding-left: 0; }
+  .f-trust li + li { border-left: 1px solid var(--line-dark); }
+  .f-trust span { font: 500 .66rem var(--mono); letter-spacing: .12em; color: var(--bronze-light); }
+  @media (max-width: 860px) { .f-trust { grid-template-columns: 1fr 1fr; } .f-trust li:nth-child(3) { border-left: 0; padding-left: 0; } }
+  @media (max-width: 420px) { .f-trust li { font-size: 1rem; padding: 1.1rem .7rem; } }
+  .foot { background: var(--void); color: var(--champagne); padding: clamp(4rem, 8vw, 6rem) 0 2.5rem; }
+  .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 3rem 2.5rem; align-items: start; }
+  .foot :global(.f-lockup) { display: block; width: 13rem; height: auto; }
+  .f-desc { margin: .9rem 0 0; font: 500 .66rem var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--muted-dark); }
+  .f-tag { margin: 1.6rem 0 0; max-width: 22ch; font: 400 1.25rem/1.3 var(--serif); }
+  .f-tag em { color: var(--bronze-light); }
+  .f-h { margin: 0 0 1rem; font: 500 .68rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--bronze-light); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a, .f-legal a { color: var(--ivory); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+  li a:hover, .f-legal a:hover { background-size: 100% 1px; }
+  li { padding: .3rem 0; font-size: .92rem; }
+  p { margin: 0 0 .4rem; font-size: .92rem; }
+  .f-pending { color: var(--muted-dark); margin-bottom: 1.4rem; }
+  .f-legal { grid-column: 1 / -1; padding-top: 1.6rem; border-top: 1px solid var(--line-dark); }
+  .f-legal p { font-size: .8rem; color: var(--muted-dark); max-width: 80ch; }
+  @media (max-width: 960px) { .wrap { grid-template-columns: 1fr 1fr; } .f-brand { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .wrap { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Pending from '../components/Pending.astro';
+// BORRADOR: debe revisarlo el despacho antes de publicar (Ley Orgánica de Protección de Datos Personales, LOPDP).
+// Cada bloque: [título, texto publicable, nota interna pendiente (solo se ve en revisión)]
+const blocks: [string, string, string?][] = [
+  ['Responsable del tratamiento', 'PÉREZ ABOGADOS, Estudio Jurídico, Guayaquil, Ecuador.', 'DENOMINACIÓN LEGAL, RUC Y CORREO DE CONTACTO DEL RESPONSABLE'],
+  ['Qué datos tratamos', 'Solo los que usted indica en el formulario de consulta: nombre, teléfono, correo electrónico (si lo facilita), modalidad, área jurídica, tipo de solicitante, disponibilidad y medio de contacto preferido. No pedimos datos sensibles, documentos ni detalles de su asunto.'],
+  ['Para qué los usamos', 'Exclusivamente para gestionar su solicitud: contactarle, confirmar si el despacho puede atender el asunto y fijar la consulta. No se usan para publicidad ni se ceden a terceros con otros fines.'],
+  ['Base legal', 'Su consentimiento, que otorga al marcar la casilla del formulario y que puede retirar en cualquier momento.'],
+  ['Quién más accede', 'Netlify, Inc., el proveedor que aloja este sitio y recibe los formularios. Puede tratar los datos fuera de Ecuador, con las garantías que exige la Ley Orgánica de Protección de Datos Personales.', 'DETALLE DE LA TRANSFERENCIA INTERNACIONAL (NETLIFY, EE. UU.)'],
+  ['Cuánto tiempo los conservamos', 'El tiempo necesario para gestionar la solicitud. Si se inicia una relación profesional, se aplicarán las reglas propias de esa relación.', 'PLAZO CONCRETO DE CONSERVACIÓN'],
+  ['Sus derechos', 'Puede pedir el acceso, la rectificación, la actualización, la eliminación, la oposición y la portabilidad de sus datos, entre otros derechos que reconoce la LOPDP, dirigiéndose al despacho por el mismo medio por el que le hayamos contactado. También puede acudir a la Superintendencia de Protección de Datos Personales.', 'CORREO PARA EJERCER DERECHOS'],
+  ['Cookies', 'Este sitio no usa cookies de publicidad ni de analítica, ni herramientas de seguimiento de terceros. Al enviar el formulario, su navegador guarda temporalmente un resumen de la solicitud para mostrárselo en la página de confirmación; se borra al cerrar la pestaña.'],
+];
+------
+<Base title="Privacidad y datos personales · Pérez Abogados" description="Información sobre el tratamiento de los datos personales del formulario de consulta de Pérez Abogados.">
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { label: 'Privacidad' }]} kicker="Datos personales" title="Privacidad y datos personales." lead="Cómo se tratan los datos que usted nos facilita al solicitar una consulta." />
+  <section class="sec ivory">
+    <div class="wrap">
+      <Pending label="REVISIÓN JURÍDICA DEL AVISO DE PRIVACIDAD POR EL DESPACHO (LOPDP)" where="src/pages/privacidad.astro" />
+      <dl class="blocks">{blocks.map(([k, v, pend]) => <div><dt>{k}</dt><dd>{v}{pend && <Pending label={pend} inline />}</dd></div>)}</dl>
+      <p class="upd">Información actualizada el 10 de diciembre de 2026. Normativa: <a href="https://www.gob.ec/regulaciones/ley-organica-proteccion-datos-personales-0" target="_blank" rel="noopener">Ley Orgánica de Protección de Datos Personales</a> · <a href="https://www.spdp.gob.ec/" target="_blank" rel="noopener">Superintendencia de Protección de Datos Personales</a>.</p>
+    </div>
+  </section>
+  <script>import { initHeader } from '../scripts/site'; initHeader();</script>
+</Base>
+<style>
+  .upd { margin: 2rem 0 0; max-width: 62ch; font-size: .85rem; color: var(--muted-light); }
+  .upd a { color: inherit; }
+  dd :global(.pd) { margin-left: .5rem; }
+  .blocks { margin: 0; max-width: 62rem; border-top: 1px solid var(--text); }
+  .blocks div { display: grid; grid-template-columns: 16rem 1fr; gap: 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line-light); }
+  dt { font: 400 1.4rem/1.2 var(--serif); }
+  dd { margin: 0; max-width: 62ch; }
+  @media (max-width: 760px) { .blocks div { grid-template-columns: 1fr; gap: .5rem; } }
+</style>

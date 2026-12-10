@@ -1,0 +1,291 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import StructureModel from '../../components/StructureModel.astro';
+import { areas, isGuarantee, type Area } from '../../data/areas';
+import { team } from '../../data/content';
+import { lawyersForArea } from '../../data/team';
+import { getPosts, getCases, fmtDate } from '../../lib/collections';
+import Pending from '../../components/Pending.astro';
+import { normUrl, NORMS_CHECKED, REGISTRO_OFICIAL } from '../../data/normas';
+
+export function getStaticPaths() {
+  return areas.map((area, i) => ({
+    params: { slug: area.id },
+    props: { area, prev: areas[(i + areas.length - 1) % areas.length], next: areas[(i + 1) % areas.length] },
+  }));
+}
+interface Props { area: Area; prev: Area; next: Area }
+const { area, prev, next } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const lower = area.name.charAt(0).toLowerCase() + area.name.slice(1);
+const sections = [
+  ['que-es', 'Qué es'], ['normativa', 'Normativa'], ['servicios', 'Servicios'], ['situaciones', 'Situaciones'],
+  ['como', 'Cómo intervenimos'], ['etapas', 'Etapas'], ['preguntas', 'Preguntas'], ['equipo', 'Abogados'],
+];
+const site = Astro.site!;
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', site).href },
+    { '@type': 'ListItem', position: 2, name: 'Áreas', item: new URL('/#areas', site).href },
+    { '@type': 'ListItem', position: 3, name: area.name, item: new URL(`/areas/${area.id}/`, site).href },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'Service', name: area.name, serviceType: area.name, description: area.lead,
+    provider: { '@id': new URL('/#despacho', site).href }, areaServed: { '@type': 'City', name: 'Guayaquil' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: area.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+const posts = (await getPosts()).filter((p) => p.data.area === area.id).slice(0, 3);
+const cases = (await getCases()).filter((c) => c.data.area === area.id).slice(0, 3);
+---
+<Base title={`${area.name} en Guayaquil · Pérez Abogados`} description={`${area.lead} Pérez Abogados, estudio jurídico en Guayaquil, Ecuador.`} jsonld={jsonld}>
+  <PageHero crumbs={[{ href: '/', label: 'Inicio' }, { href: '/#areas', label: 'Áreas' }, { label: area.short }]} kicker={`Área ${area.roman} · ${area.form}`} title={area.name} lead={area.lead}>
+    <a class="btn" href={`/consulta/?area=${area.id}`}>Solicitar consulta</a>
+    <a class="link" href="#servicios">Ver servicios</a>
+    <div slot="visual" class="pose" data-pose><div class="pose-cam" data-pose-cam data-active={area.id}><StructureModel pose={area.id} /></div><p class="pose-cap">{area.roman} · {area.form} — {area.formText}</p></div>
+  </PageHero>
+
+  <nav class="local" aria-label="En esta página" data-local>
+    <ul>{sections.map(([id, label]) => <li><a href={`#${id}`} data-local-link={id}>{label}</a></li>)}</ul>
+  </nav>
+
+  <section class="sec ivory" id="que-es" aria-labelledby="que-es-t">
+    <div class="wrap two">
+      <div>
+        <SectionHead n="01" kicker="La especialidad" id="que-es-t">{`Qué es el ${lower}`.replace('el derecho', 'el Derecho')}</SectionHead>
+        <div class="prose" data-reveal>{area.about.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <aside class="norms" id="normativa" data-reveal aria-labelledby="norms-t">
+        <p class="mono-label" id="norms-t">Marco normativo ecuatoriano</p>
+        <ul>{area.norms.map((n) => {
+          const url = normUrl(n);
+          return <li>{url ? <a href={url} target="_blank" rel="noopener">{n}<span class="ext" aria-label="(ficha oficial, se abre en otra pestaña)">↗</span></a> : n}</li>;
+        })}</ul>
+        <p class="norms-note">Enlaces al catálogo oficial de normativa del Gobierno del Ecuador, consultados el {NORMS_CHECKED}. El texto vigente es el publicado en el <a href={REGISTRO_OFICIAL} target="_blank" rel="noopener">Registro Oficial</a>, con sus reformas.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec ivory svc-sec" id="servicios" aria-labelledby="servicios-t">
+    <div class="wrap">
+      <SectionHead n="02" kicker="Servicios" code="Servicios jurídicos" id="servicios-t">Qué hacemos <em>en esta área.</em></SectionHead>
+      {area.servicesNote && <p class="svc-note" data-reveal>{area.servicesNote}</p>}
+      <ol class:list={['svc', { guar: area.services.some(isGuarantee) }]} data-stagger>
+        {area.services.map((s, i) => (
+          <li>
+            <span class="svc-n">{pad(i + 1)}</span>
+            <div>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+              {isGuarantee(s) && (
+                <dl class="g">
+                  <div><dt>Requisitos generales</dt><dd>{s.req}</dd></div>
+                  <div><dt>Cuándo puede proceder</dt><dd>{s.when}</dd></div>
+                  <div><dt>Base normativa</dt><dd>{s.basis}</dd></div>
+                </dl>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec dark" id="situaciones" aria-labelledby="sit-t">
+    <div class="wrap">
+      <SectionHead n="03" kicker="Situaciones" id="sit-t">Cuándo puede necesitar <em>asesoramiento.</em></SectionHead>
+      <ul class="sit" data-stagger>{area.situations.map((s, i) => <li><span>{pad(i + 1)}</span><p>{s}</p></li>)}</ul>
+      <p class="pending">Ejemplos generales. Cada caso requiere un análisis concreto.</p>
+    </div>
+  </section>
+
+  <section class="sec void" id="como" aria-labelledby="como-t">
+    <div class="wrap">
+      <SectionHead n="04" kicker="Cómo intervenimos" id="como-t">Cómo interviene <em>el despacho.</em></SectionHead>
+      <ol class="appr" data-stagger>{area.approach.map((s, i) => <li><span>{pad(i + 1)}</span><h3>{s.t}</h3><p>{s.d}</p></li>)}</ol>
+      <a class="link more" href="/#metodo">Ver el método completo del despacho</a>
+    </div>
+  </section>
+
+  <section class="sec void stages-sec" id="etapas" aria-labelledby="etapas-t">
+    <div class="wrap">
+      <SectionHead n="05" kicker="Procedimiento" id="etapas-t">{area.stagesTitle}</SectionHead>
+      <ol class="stages" data-stages style={`--count:${area.stages.length}`}>
+        <i class="stages-line" aria-hidden="true" data-stages-line></i>
+        {area.stages.map((s, i) => <li data-stage><span class="dot" aria-hidden="true"></span><span class="st-n">{pad(i + 1)}</span><h3>{s.t}</h3><p>{s.d}</p></li>)}
+      </ol>
+      <p class="pending">{area.stagesNote}</p>
+    </div>
+  </section>
+
+  <section class="sec ivory" id="preguntas" aria-labelledby="faq-t">
+    <div class="wrap two faq-wrap">
+      <SectionHead n="06" kicker="Preguntas frecuentes" id="faq-t">Lo que suele <em>preguntarse.</em></SectionHead>
+      <div class="faq" data-stagger>
+        {area.faq.map((f) => (
+          <details>
+            <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+        <p class="pending">Respuestas generales, no sustituyen el análisis de un caso concreto.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec stone" id="equipo" aria-labelledby="eq-t">
+    <div class:list={['wrap', { two: posts.length > 0 || cases.length > 0 }]}>
+      <div>
+        <SectionHead n="07" kicker="Abogados responsables" id="eq-t">Quién lleva <em>su asunto.</em></SectionHead>
+        <ul class="people" data-stagger>
+          {(lawyersForArea(area.id).length ? lawyersForArea(area.id) : team).map((p) => <li><a href={`/abogados/${p.slug}/`}><strong>{p.name}</strong><span>{p.role}{p.headline ? ` · ${p.headline}` : ''}</span></a></li>)}
+        </ul>
+        {!lawyersForArea(area.id).length && <Pending label="QUÉ ABOGADO DIRIGE ESTA ÁREA" where="src/data/team.ts → areas" />}
+        <a class="link" href="/#equipo">Conocer al equipo</a>
+      </div>
+      {(posts.length > 0 || cases.length > 0) && (
+        <div>
+          <SectionHead n="08" kicker="Relacionado" code="Observatorio" id="art-t">Publicaciones <em>y experiencia.</em></SectionHead>
+          <ul class="rel" data-stagger>
+            {posts.map((p) => <li><a href={`/publicaciones/${p.id}/`}><span>{p.data.type} · {fmtDate(p.data.date)}</span><strong>{p.data.title}</strong></a></li>)}
+            {cases.map((c) => <li><a href={`/experiencia/${c.id}/`}><span>Caso · {c.data.kind}</span><strong>{c.data.title}</strong></a></li>)}
+          </ul>
+          {posts.length > 0 && <a class="link" href="/publicaciones/">Todas las publicaciones</a>}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="sec dark cta" aria-labelledby="cta-t" data-quick-hide>
+    <div class="wrap">
+      <p class="mono-label">Consulta · presencial o virtual</p>
+      <h2 id="cta-t" data-split>¿Tiene un asunto de {lower.replace('derecho', 'Derecho')}?</h2>
+      <p class="cta-lead">Solicite una consulta. Solo le pediremos el área, la modalidad, su disponibilidad y un medio de contacto.</p>
+      <a class="btn" href={`/consulta/?area=${area.id}`}>Solicitar consulta</a>
+      <p class="pending">Enviar una solicitud no supone una cita confirmada ni establece una relación profesional con el despacho.</p>
+      <nav class="pn" aria-label="Otras áreas">
+        <a href={`/areas/${prev.id}/`}><span>← Área anterior</span>{prev.name}</a>
+        <a href={`/areas/${next.id}/`} class="pn-next"><span>Área siguiente →</span>{next.name}</a>
+      </nav>
+    </div>
+  </section>
+  <script>import '../../scripts/area';</script>
+</Base>
+<style>
+  /* Visual: el modelo de THE STRUCTURE enfocado en esta área */
+  .pose { position: absolute; inset: 0; }
+  .pose-cam { position: absolute; inset: 0; transform-style: preserve-3d; }
+  @media (max-width: 960px) { .pose :global(.st-tilt) { --k: .42; } }
+  @media (max-width: 480px) { .pose :global(.st-tilt) { --k: .34; } }
+  .pose-cap { position: absolute; left: 0; bottom: 0; margin: 0; font: 500 .66rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+
+  .local { position: sticky; top: var(--head); z-index: 20; background: rgb(236 230 218 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-light); }
+  .local ul { display: flex; gap: 1.8rem; list-style: none; margin: 0 auto; max-width: 96rem; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .local a { display: block; padding: 1rem 0; font-size: .84rem; text-decoration: none; white-space: nowrap; color: var(--muted-light); border-bottom: 1px solid transparent; margin-bottom: -1px; transition: color .3s, border-color .3s; }
+  .local a:hover, .local a[aria-current] { color: var(--text); border-color: var(--bronze-deep); }
+
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .prose p { max-width: 58ch; margin: 0 0 1.2rem; font-size: 1.08rem; }
+  .norms { padding: 1.6rem; border: 1px solid var(--line-light); background: rgb(255 255 255 / .28); margin-top: 4.5rem; }
+  .norms ul { list-style: none; margin: 0; padding: 0; }
+  .norms li { padding: .7rem 0; border-top: 1px solid var(--line-light); font-size: .95rem; }
+  .mono-label { margin: 0 0 1rem; color: var(--bronze-deep); }
+  .dark .mono-label { color: var(--bronze-light); }
+  .norms-note { margin: 1rem 0 0; font-size: .78rem; color: var(--muted-light); }
+  .norms { scroll-margin-top: calc(var(--head) + 4rem); }
+  .norms li a { display: flex; justify-content: space-between; gap: 1rem; text-decoration: none; transition: color .3s; }
+  .norms li a:hover { color: var(--bronze-deep); }
+  .ext { color: var(--bronze-deep); flex: none; transition: transform .4s var(--ease); }
+  .norms li a:hover .ext { transform: translate(2px, -2px); }
+  .norms-note a { color: inherit; }
+
+  .svc-sec { padding-top: 0; }
+  .svc-note { max-width: 60ch; margin: 0 0 2rem; padding-left: 1rem; border-left: 2px solid var(--bronze-deep); }
+  .svc { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 5rem); }
+  .svc li { display: grid; grid-template-columns: 3rem 1fr; padding: 1.6rem 0; border-top: 1px solid var(--line-light); }
+  .svc-n { font: 500 .72rem/2.4 var(--mono); color: var(--bronze-deep); letter-spacing: .12em; }
+  .svc h3 { margin: 0 0 .5rem; font: 400 clamp(1.45rem, 2.2vw, 1.85rem)/1.15 var(--serif); }
+  .svc p { margin: 0; max-width: 48ch; color: var(--muted-light); }
+  .svc.guar { grid-template-columns: 1fr; }
+  .svc.guar li > div { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-rows: auto 1fr; gap: .5rem 3rem; }
+  .svc.guar h3 { grid-column: 1; }
+  .svc.guar li > div > p { grid-column: 1; }
+  .g { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .g div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line-light); font-size: .92rem; }
+  .g div:first-child { padding-top: 0; }
+  .g dt { font: 500 .64rem/1.9 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-deep); }
+  .g dd { margin: 0; }
+
+  .sit { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line-dark); border: 1px solid var(--line-dark); }
+  .sit li { padding: 1.6rem 1.4rem 2rem; background: var(--ink); }
+  .sit span { font: 500 .7rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  .sit p { margin: 1rem 0 0; font: 400 1.35rem/1.25 var(--serif); }
+
+  .appr { list-style: none; margin: 1rem 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .appr li { border-top: 1px solid var(--bronze); padding-top: 1.2rem; }
+  .appr span { font: 500 .7rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  .appr h3 { margin: .8rem 0 .6rem; font: 400 1.55rem/1.1 var(--serif); }
+  .appr p { margin: 0; color: rgb(236 230 218 / .75); font-size: .95rem; }
+  .more { color: var(--bronze-light); }
+
+  .stages-sec { padding-top: 0; }
+  .stages { position: relative; list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--count), 1fr); gap: 1.4rem; }
+  .stages-line { position: absolute; left: 0; right: 0; top: .45rem; height: 1px; background: var(--bronze-light); transform-origin: 0 50%; }
+  .stages li { position: relative; padding-top: 2rem; }
+  .dot { position: absolute; left: 0; top: 0; width: .9rem; height: .9rem; border-radius: 50%; background: var(--void); border: 2px solid var(--bronze-light); }
+  .st-n { font: 500 .7rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  .stages h3 { margin: .6rem 0 .5rem; font: 400 1.35rem/1.15 var(--serif); }
+  .stages p { margin: 0; font-size: .9rem; color: rgb(236 230 218 / .72); }
+
+  .faq-wrap { grid-template-columns: 1fr 1.4fr; }
+  details { border-top: 1px solid var(--line-light); }
+  details:last-of-type { border-bottom: 1px solid var(--line-light); }
+  summary { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; padding: 1.3rem 0; cursor: pointer; list-style: none; font: 400 1.35rem/1.2 var(--serif); }
+  summary::-webkit-details-marker { display: none; }
+  summary i { position: relative; flex: none; width: 1rem; height: 1rem; }
+  summary i::before, summary i::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: var(--bronze-deep); transition: rotate .45s var(--ease); }
+  summary i::after { rotate: 90deg; }
+  details[open] summary i::after { rotate: 0deg; }
+  summary:hover { color: var(--bronze-deep); }
+  details p { margin: 0 0 1.4rem; max-width: 60ch; color: var(--muted-light); }
+
+  .rel { list-style: none; margin: 1rem 0 1.4rem; padding: 0; border-top: 1px solid var(--text); }
+  .rel a { display: grid; gap: .3rem; padding: 1rem 0; border-bottom: 1px solid var(--line-light); text-decoration: none; transition: padding .45s var(--ease); }
+  .rel a:hover { padding-left: .6rem; }
+  .rel span { font: 500 .66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bronze-deep); }
+  .rel strong { font: 400 1.35rem/1.2 var(--serif); }
+  .people { list-style: none; margin: 1rem 0 1.4rem; padding: 0; border-top: 1px solid var(--text); }
+  .people li { border-bottom: 1px solid var(--line-light); }
+  .people a { display: grid; gap: .2rem; padding: 1rem 0; text-decoration: none; transition: padding .45s var(--ease); }
+  .people a:hover { padding-left: .6rem; }
+  .people strong { font: 400 1.5rem/1.15 var(--serif); }
+  .people span { font-size: .88rem; color: var(--muted-light); }
+  .art { margin-top: 1rem; padding: 1.6rem; border: 1px solid var(--line-light); }
+  .art p:not(.mono-label) { margin: 0 0 1rem; }
+
+  .cta h2 { max-width: 20ch; }
+  .cta-lead { max-width: 48ch; margin: 0 0 2rem; color: rgb(236 230 218 / .82); font-size: 1.08rem; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(4rem, 8vw, 6rem); border-top: 1px solid var(--line-dark); }
+  .pn a { display: grid; gap: .5rem; padding: 1.6rem 0 0; text-decoration: none; font: 400 clamp(1.4rem, 2.4vw, 2rem)/1.1 var(--serif); transition: color .3s; }
+  .pn a:hover { color: var(--bronze-light); }
+  .pn span { font: 500 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted-dark); }
+  .pn-next { text-align: right; }
+
+  @media (max-width: 1100px) { .appr { grid-template-columns: 1fr 1fr; } .sit { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 960px) {
+    .two, .faq-wrap { grid-template-columns: 1fr; }
+    .norms { margin-top: 0; }
+    .svc { grid-template-columns: 1fr; }
+    .svc.guar li > div { grid-template-columns: 1fr; }
+    .g { grid-column: 1; grid-row: auto; margin-top: 1rem; }
+    .stages { grid-template-columns: 1fr; gap: 0; padding-left: 2rem; }
+    .stages-line { left: .45rem; right: auto; top: 0; bottom: 0; width: 1px; height: auto; transform-origin: 50% 0; }
+    .stages li { padding: 0 0 1.8rem; }
+    .dot { left: -2rem; top: .2rem; }
+  }
+  @media (max-width: 620px) {
+    .appr, .sit { grid-template-columns: 1fr; }
+    .g div { grid-template-columns: 1fr; gap: .2rem; }
+    .local ul { gap: 1.3rem; }
+  }
+</style>

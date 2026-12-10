@@ -1,0 +1,125 @@
+---
+import SectionHead from './SectionHead.astro';
+import Mark from './Mark.astro';
+import { casePhases, caseDocs } from '../data/content';
+// Coordenadas sobre una mesa de 1000×700 (centro 500,350). Coinciden con las poses de scripts/case.ts.
+const L3 = ['M500 350L170 180', 'M500 350L800 160', 'M500 350L140 520', 'M500 350L840 530', 'M500 350L500 60', 'M170 180L140 520', 'M800 160L840 530', 'M170 180L500 60', 'M500 60L800 160'];
+const L3T: [number, number, string][] = [[300, 250, '01 → EXP'], [660, 240, '02 → EXP'], [100, 360, '01 ↔ 03'], [850, 350, '02 ↔ 04'], [320, 100, '05 · NORMA'], [600, 470, 'T0 → T3']];
+const hl = [[38, 72], [52, 60], [42, 80], [60, 54], [46, 68]];
+---
+<section class="sec void case" id="metodo" aria-labelledby="case-t">
+  <div class="wrap">
+    <SectionHead n="04" kicker="Método de análisis" code="The Case" id="case-t">Cómo estudiamos <em>y ordenamos su asunto.</em></SectionHead>
+    <p class="case-intro" data-reveal>Antes de actuar, cada asunto se analiza y se organiza como un expediente. Estas son las cinco fases, desde la primera conversación hasta que el caso está listo para actuar. Desplácese para recorrerlas.</p>
+  </div>
+  <div class="case-pin" data-case>
+    <div class="case-grid">
+      <ol class="phases">
+        {casePhases.map((p, i) => (
+          <li class="phase" data-phase={i}><span class="ph-n">Fase {p.n} / 05</span><h3>{p.title}</h3><p>{p.text}</p></li>
+        ))}
+      </ol>
+      <div class="stage" aria-hidden="true">
+        <div class="cam" data-case-cam>
+          <div class="table" data-table>
+            <svg class="lines" viewBox="0 0 1000 700">
+              {L3.map((d) => <path class="l3" data-l3 pathLength="1" d={d} />)}
+              {L3T.map(([x, y, t]) => <text class="l3t" data-l3t x={x} y={y}>{t}</text>)}
+              <path class="l4" data-l4 pathLength="1" d="M40 560H960" />
+              {[60, 280, 500, 720, 940].map((x, i) => (
+                <g class="l4n" data-l4n><circle cx={x} cy="560" r="7" /><text x={x} y="598" text-anchor="middle">{`0${i + 1}`}</text></g>
+              ))}
+              <text class="l4n end" data-l4n x="960" y="640" text-anchor="end">ACTUACIÓN →</text>
+            </svg>
+            {caseDocs.map(() => <i class="shadow" data-shadow />)}
+            {caseDocs.map((d, i) => (
+              <div class="doc" data-doc={i}>
+                <p class="doc-h"><span>DOC. 0{i + 1}</span><span>PZ</span></p>
+                <p class="doc-t">{d}</p>
+                <i class="doc-lines" />
+                <i class="hl" style={`top:${hl[i][0]}%;width:${hl[i][1]}%`} />
+                <i class="hl" style={`top:${hl[i][0] + 14}%;width:${hl[i][1] - 22}%`} />
+                <p class="doc-f">Ejemplo ilustrativo</p>
+              </div>
+            ))}
+            <div class="folder" data-folder>
+              <span class="f-tab">EXP. 0000</span>
+              <p class="f-h">Expediente</p>
+              <p class="f-l">Asunto · —</p>
+              <p class="f-l">Apertura · —</p>
+              <p class="f-l">Responsable · —</p>
+              <p class="f-done" data-done>Listo para actuar</p>
+              <div class="seal" data-seal><Mark class="seal-mark" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="case-foot">
+      <nav class="case-nav" aria-label="Fases del expediente">
+        {casePhases.map((p, i) => <button type="button" data-goto={i}><span>{p.n}</span><span class="t">{p.title}</span></button>)}
+      </nav>
+      <p class="case-note">Ilustración del método: no representa ningún caso real.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .case { padding-bottom: 0; }
+  .case-intro { max-width: 52ch; color: var(--muted-dark); font-size: 1.1rem; margin: 0; }
+  .case-pin { position: relative; height: 100svh; display: flex; flex-direction: column; }
+  .case-grid { flex: 1; min-height: 0; width: 100%; max-width: 96rem; margin: 0 auto; display: grid; grid-template-columns: minmax(17rem, 28rem) 1fr; gap: 2rem; padding: calc(var(--head) + 1rem) var(--gutter) 0; }
+  .phases { display: grid; align-self: center; list-style: none; margin: 0; padding: 0; }
+  .phase { grid-area: 1 / 1; }
+  :global(.js:not(.reduce)) .phase + .phase { opacity: 0; }
+  .ph-n { font: 500 .72rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--bronze-light); }
+  .phase h3 { font: 400 clamp(2.2rem, 4vw, 3.8rem)/1 var(--serif); margin: .9rem 0 1rem; }
+  .phase p { max-width: 34ch; margin: 0; color: rgb(236 230 218 / .78); font-size: 1.05rem; }
+  .stage { position: relative; min-height: 0; perspective: 1700px; perspective-origin: 50% 35%; overflow: hidden; }
+  .cam { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .table { position: absolute; left: 50%; top: 50%; width: 1000px; height: 700px; margin: -350px 0 0 -500px; transform-style: preserve-3d; border: 1px solid rgb(236 230 218 / .08); background: radial-gradient(closest-side, rgb(236 230 218 / .06), transparent), linear-gradient(rgb(236 230 218 / .05) 1px, transparent 1px) 0 0 / 50px 50px, linear-gradient(90deg, rgb(236 230 218 / .05) 1px, transparent 1px) 0 0 / 50px 50px; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lines path { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .l3 { stroke: var(--bronze); stroke-width: 1.5; }
+  .l4 { stroke: var(--bronze-light); stroke-width: 3; }
+  .lines text { font: 500 13px var(--mono); letter-spacing: .1em; fill: var(--bronze-light); }
+  .l3t, .l4n { opacity: 0; }
+  .l4n circle { fill: var(--void); stroke: var(--bronze-light); stroke-width: 2; }
+  .l4n.end { font-size: 16px; }
+  .doc, .folder, .shadow { position: absolute; left: 50%; top: 50%; }
+  .shadow { width: 240px; height: 300px; background: radial-gradient(closest-side, rgb(0 0 0 / .7), transparent); opacity: 0; }
+  .doc { width: 180px; height: 240px; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #e8e2d5; color: #2a2a2d; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1); }
+  .doc-h { display: flex; justify-content: space-between; margin: 0; font: 500 9px/1 var(--mono); letter-spacing: .14em; color: #77716a; }
+  .doc-t { margin: 0; font: 500 18px/1.05 var(--serif); }
+  .doc-lines { flex: 1; background: repeating-linear-gradient(180deg, rgb(40 40 44 / .16) 0 1px, transparent 1px 10px); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  .hl { position: absolute; left: 14px; height: 9px; background: rgb(168 137 94 / .55); transform-origin: 0 50%; opacity: 0; }
+  .doc-f { margin: 0; font: 500 8px var(--mono); color: #8f8a82; letter-spacing: .12em; text-transform: uppercase; }
+  .folder { width: 220px; height: 290px; padding: 22px 18px; background: linear-gradient(160deg, #2c2d33, #1d1e23); border: 1px solid rgb(205 180 140 / .55); color: var(--ivory); }
+  .f-tab { position: absolute; left: -1px; bottom: 100%; padding: 5px 12px; background: #2c2d33; border: 1px solid rgb(205 180 140 / .55); border-bottom: 0; font: 500 9px var(--mono); letter-spacing: .14em; color: var(--bronze-light); }
+  .f-h { margin: 0 0 18px; font: 400 26px/1 var(--serif); }
+  .f-l { margin: 0; padding: 7px 0; border-top: 1px solid rgb(236 230 218 / .12); font: 500 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(236 230 218 / .55); }
+  .f-done { position: absolute; left: 18px; bottom: 26px; margin: 0; font: italic 400 17px var(--serif); color: var(--bronze-light); opacity: 0; }
+  .seal { position: absolute; right: 16px; bottom: 16px; width: 58px; height: 58px; display: grid; place-items: center; border: 1px solid var(--bronze-light); border-radius: 50%; color: var(--bronze-light); opacity: 0; }
+  .seal :global(svg) { width: 30px; height: 30px; }
+  .case-foot { width: 100%; max-width: 96rem; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; padding: 1rem var(--gutter) 1.6rem; }
+  .case-nav { display: flex; gap: .4rem; }
+  .case-nav button { min-width: 8.5rem; display: flex; gap: .7rem; padding: .8rem .5rem .2rem 0; background: none; border: 0; border-top: 1px solid var(--line-dark); color: var(--muted-dark); font: 500 .7rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-align: left; cursor: pointer; transition: color .3s, border-color .3s; }
+  .case-nav button:hover { color: var(--ivory); }
+  .case-nav button[aria-current] { color: var(--ivory); border-color: var(--bronze-light); }
+  .case-note { margin: 0; font-size: .78rem; color: var(--muted-dark); }
+  @media (max-width: 860px) {
+    .case-grid { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: .5rem; padding-top: var(--head); }
+    .stage { order: -1; }
+    .phase h3 { font-size: 2rem; margin: .5rem 0 .6rem; }
+    .phase p { font-size: .97rem; }
+    .case-foot { flex-direction: column; align-items: stretch; padding-bottom: 1rem; }
+    .case-nav button { flex: 1; min-width: 0; }
+    .case-nav .t { display: none; }
+    .case-note { font-size: .72rem; }
+  }
+  :global(html:not(.js)) .case-pin, :global(.reduce) .case-pin { height: auto; }
+  :global(html:not(.js)) .stage { display: none; }
+  :global(.reduce) .stage { min-height: 60vh; }
+  :global(html:not(.js)) .phases, :global(.reduce) .phases { display: block; }
+  :global(html:not(.js)) .phase + .phase, :global(.reduce) .phase + .phase { margin-top: 2.4rem; }
+  :global(html:not(.js)) .case-nav, :global(.reduce) .case-nav { display: none; }
+</style>

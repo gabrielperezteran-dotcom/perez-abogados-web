@@ -1,0 +1,115 @@
+---
+import Mark from './Mark.astro';
+import Lockup from './Lockup.astro';
+import { areas, brand } from '../data/content';
+// Planos del archivo suspendidos en el espacio. x/y en vw/vh (escritorio) y mx/my (móvil); z en px.
+const planes = [
+  { x: 24, y: -20, mx: 30, my: -38, z: -200, w: 260, h: 340, r: -12, k: 'glass', ref: '01' },
+  { x: 38, y: 14, mx: 36, my: -12, z: -650, w: 300, h: 380, r: -18, k: 'wire', ref: '02' },
+  { x: 8, y: -32, mx: -24, my: -44, z: -1100, w: 340, h: 440, r: 8, k: 'glass', ref: '03' },
+  { x: 14, y: 28, mx: 24, my: 4, z: 120, w: 200, h: 260, r: -22, k: 'wire', ref: '04' },
+  { x: 32, y: -2, mx: -36, my: -22, z: 300, w: 140, h: 190, r: -26, k: 'glass', ref: '05' },
+  { x: 46, y: -34, mx: 2, my: -48, z: -400, w: 180, h: 240, r: -8, k: 'wire', ref: '06' },
+  { x: -30, y: -28, mx: 0, my: 0, z: -900, w: 280, h: 360, r: 14, k: 'glass', ref: '07', desk: true },
+  { x: -12, y: 32, mx: 0, my: 0, z: -1400, w: 380, h: 480, r: 6, k: 'wire', ref: '08', desk: true },
+  { x: -44, y: 22, mx: 0, my: 0, z: -300, w: 220, h: 290, r: 18, k: 'glass', ref: '09', desk: true },
+];
+---
+<span id="inicio"></span>
+<section class="hero" data-hero aria-labelledby="hero-t">
+  <div class="viewport" aria-hidden="true">
+    <div class="cam" data-cam>
+      <div class="world" data-world>
+        <div class="floor" data-floor></div>
+        {planes.map((p) => (
+          <div class:list={['plane', p.k, { desk: p.desk }]} data-plane data-z={p.z} style={`--x:${p.x}vw;--y:${p.y}vh;--mx:${p.mx}vw;--my:${p.my}vh;--z:${p.z}px;--w:${p.w}px;--h:${p.h}px;--r:${p.r}deg`}>
+            <div class="sheet"><span>PZ—{p.ref}</span><i class="lines"></i><span class="b">EXP · {p.ref}</span></div>
+          </div>
+        ))}
+        <div class="core" data-core data-z="-500"><Mark build class="core-mark" /></div>
+      </div>
+    </div>
+    <div class="beams" data-light><i></i><i></i><i></i></div>
+    <i class="reg" data-reg></i>
+  </div>
+  <div class="copy" data-hero-copy>
+    <p class="meta" data-in><span>{brand.city}</span></p>
+    <h1 id="hero-t">
+      <span class="mask"><span data-up><Lockup class="word" /></span></span>
+      <span class="kind" data-in>{brand.descriptor}</span>
+    </h1>
+    <p class="tagline">
+      <span class="mask"><span data-up>{brand.tagline[0]}</span></span>
+      <span class="mask"><span data-up><em>{brand.tagline[1]}</em></span></span>
+      <svg class="stroke" viewBox="0 0 420 16" preserveAspectRatio="none" aria-hidden="true"><path data-stroke pathLength="1" d="M3 11C90 4 220 3 417 8" /></svg>
+    </p>
+    <p class="what" data-in>Asesoramos y defendemos a personas y empresas en Derecho penal, constitucional, administrativo, civil y corporativo, con consultas presenciales en Guayaquil y virtuales.</p>
+    <div class="actions" data-in>
+      <a class="btn" href="/consulta/">Solicitar consulta</a>
+      <a class="link" href="#orientacion">¿Qué área necesito?</a>
+    </div>
+  </div>
+  <nav class="hero-areas" aria-label="Áreas jurídicas" data-hero-areas>
+    <ul>{areas.map((a) => <li><a href={`/areas/${a.id}/`}><span>{a.roman}</span>{a.name}</a></li>)}</ul>
+  </nav>
+</section>
+<style>
+  .hero { position: relative; height: 100svh; min-height: 40rem; background: radial-gradient(90% 70% at 70% 40%, #17181c, var(--void) 70%); color: var(--champagne); overflow: hidden; }
+  .viewport { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 62% 44%; overflow: hidden; }
+  .cam, .world { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .floor { position: absolute; left: 50%; top: 50%; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px; transform: translateY(36vh) rotateX(90deg); background-image: linear-gradient(rgb(205 180 140 / .16) 1px, transparent 1px), linear-gradient(90deg, rgb(205 180 140 / .16) 1px, transparent 1px); background-size: 120px 120px; mask-image: radial-gradient(closest-side, #000 15%, transparent 72%); }
+  .plane { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transform: translate3d(var(--x), var(--y), var(--z)) rotateY(var(--r)); transform-style: preserve-3d; }
+  .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; font: 500 10px/1 var(--mono); letter-spacing: .16em; color: rgb(236 230 218 / .5); }
+  .glass .sheet { background: linear-gradient(160deg, rgb(236 230 218 / .12), rgb(236 230 218 / .025) 62%); border: 1px solid rgb(236 230 218 / .16); }
+  .wire .sheet { border: 1px solid rgb(205 180 140 / .4); color: rgb(205 180 140 / .7); }
+  .lines { flex: 1; margin: 14px 0; background: repeating-linear-gradient(180deg, rgb(236 230 218 / .13) 0 1px, transparent 1px 11px); mask-image: linear-gradient(90deg, #000 65%, transparent); }
+  .wire .lines { background: linear-gradient(rgb(205 180 140 / .4), rgb(205 180 140 / .4)) 0 0 / 22px 1px no-repeat, linear-gradient(rgb(205 180 140 / .4), rgb(205 180 140 / .4)) 0 0 / 1px 22px no-repeat; }
+  .b { align-self: flex-end; }
+  .core { position: absolute; left: 50%; top: 50%; width: 640px; margin: -260px 0 0 -320px; --x: 24vw; --y: 0vh; transform: translate3d(var(--x), var(--y), -500px); }
+  .core :global(.core-mark) { display: block; width: 100%; height: auto; overflow: visible; }
+  .beams { position: absolute; inset: -20% -10%; pointer-events: none; background: radial-gradient(55% 50% at 6% 6%, rgb(160 138 108 / .26), transparent 70%); }
+  .beams i { position: absolute; top: -10%; height: 130%; width: 9vw; rotate: -28deg; background: linear-gradient(180deg, rgb(214 193 163 / .4), rgb(214 193 163 / .12) 55%, transparent 82%); filter: blur(26px); animation: breathe 11s ease-in-out infinite alternate; }
+  .beams i:nth-child(1) { left: 6%; }
+  .beams i:nth-child(2) { left: 20%; width: 5vw; animation-delay: -4s; }
+  .beams i:nth-child(3) { left: 31%; width: 3vw; animation-delay: -7s; }
+  @keyframes breathe { to { opacity: .4; } }
+  .reg { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--bronze-light); transform: scaleX(0); opacity: 0; }
+  .copy { position: absolute; inset: 0 0 5rem; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--head) + 1rem) var(--gutter) 1rem; max-width: 46rem; }
+  .meta { display: flex; gap: 1.5rem; margin: 0 0 2rem; font: 500 .72rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted-dark); }
+  .meta span:first-child { color: var(--bronze-light); }
+  h1 { margin: 0; font-weight: 400; }
+  h1 :global(.word) { display: block; width: min(100%, 30rem); height: auto; }
+  .kind { display: flex; align-items: center; gap: 1.1rem; margin-top: 1.2rem; font: 500 .74rem/1 var(--mono); letter-spacing: .4em; text-transform: uppercase; color: var(--muted-dark); }
+  .kind::after { content: ''; height: 1px; width: 5rem; background: var(--bronze); }
+  .tagline { display: inline-block; font: 400 clamp(1.35rem, 2.1vw, 2rem)/1.3 var(--serif); margin: 1.8rem 0 0; }
+  .copy::before { content: "" ; position: absolute; inset: 0 -20% 0 0; z-index: -1; background: linear-gradient(90deg, rgb(14 15 17 / .8) 30%, transparent); pointer-events: none; }
+  .copy { z-index: 1; }
+  .what { max-width: 40ch; margin: 1.2rem 0 0; font-size: 1.02rem; color: rgb(236 230 218 / .82); }
+  .tagline em { color: var(--bronze-light); }
+  .stroke { display: block; width: 74%; height: 16px; fill: none; stroke: var(--bronze); stroke-width: 1.5; }
+  .mask { display: block; overflow: hidden; padding-block: .06em; }
+  .mask > span { display: block; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1.6rem; }
+  .hero-areas { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; border-top: 1px solid var(--line-dark); background: linear-gradient(transparent, rgb(14 15 17 / .7)); }
+  .hero-areas ul { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0; padding: 0 var(--gutter); }
+  .hero-areas li + li { border-left: 1px solid var(--line-dark); }
+  .hero-areas a { display: flex; gap: .7rem; align-items: baseline; padding: 1.3rem 1rem; font-size: .88rem; text-decoration: none; color: var(--ivory); transition: background-color .35s, color .35s, opacity .4s var(--ease); }
+  .hero-areas li:first-child a { padding-left: 0; }
+  .hero-areas a:hover { color: var(--bronze-light); }
+  .hero-areas ul:has(a:hover) a:not(:hover) { opacity: .45; }
+  .hero-areas span { font: 500 .66rem var(--mono); color: var(--bronze-light); letter-spacing: .12em; }
+  @media (max-width: 860px) {
+    .viewport { perspective-origin: 50% 30%; }
+    .plane { transform: translate3d(var(--mx), var(--my), var(--z)) rotateY(var(--r)); }
+    .plane.desk { display: none; }
+    .core { --x: 0vw; --y: -30vh; width: 380px; margin: -155px 0 0 -190px; }
+    .copy { inset: 0; justify-content: flex-end; padding-bottom: 2.5rem; max-width: none; z-index: 1; }
+    .hero-areas { display: none; }
+    .what { font-size: .95rem; }
+    .copy::before { content: ''; position: absolute; inset: 25% 0 0; z-index: -1; background: linear-gradient(180deg, transparent, rgb(14 15 17 / .85) 30%, var(--void)); }
+    .plane { opacity: .7; }
+    .beams i { width: 22vw; }
+    .floor { transform: translateY(30vh) rotateX(90deg); }
+  }
+  @media (max-width: 480px) { .kind { letter-spacing: .3em; } .kind::after { width: 2rem; } .meta { gap: 1rem; } .tagline { margin-top: 1.3rem; } h1 :global(.word) { width: min(100%, 17rem); } }
+</style>

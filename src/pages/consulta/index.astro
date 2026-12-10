@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Pending from '../../components/Pending.astro';
+import { areas } from '../../data/content';
+---
+<Base title="Solicitar consulta · Pérez Abogados, Guayaquil" description="Solicite una consulta presencial en Guayaquil o virtual con Pérez Abogados. Solo pedimos datos mínimos de contacto." quick={false}>
+  <PageHero compact crumbs={[{ href: '/', label: 'Inicio' }, { label: 'Consulta' }]} kicker="Consulta · presencial o virtual" title="Solicitar una consulta." lead="Cuatro datos y un medio de contacto. Los detalles de su asunto se tratan después, en la consulta." />
+  <section class="sec ivory">
+    <div class="wrap grid">
+      <form class="form" name="consulta" method="POST" action="/consulta/recibida/" data-netlify="true" netlify-honeypot="web" data-form novalidate>
+        <input type="hidden" name="form-name" value="consulta" />
+        <div class="progress" aria-hidden="true" data-progress-bar>
+          <ol>{['Modalidad', 'Área', 'Quién', 'Cuándo', 'Contacto'].map((l, i) => <li data-progress-step={i}><span>{String(i + 1).padStart(2, '0')}</span>{l}</li>)}</ol>
+        </div>
+        <p class="hp" hidden><label>No rellene este campo <input name="web" tabindex="-1" autocomplete="off" /></label></p>
+
+        <fieldset data-step="modalidad">
+          <legend><span>01</span>Modalidad</legend>
+          <div class="cards two">
+            <label class="card"><input type="radio" name="modalidad" value="Presencial" required /><span><strong>Presencial</strong><small>En Guayaquil, en el lugar que se acuerde</small></span></label>
+            <label class="card"><input type="radio" name="modalidad" value="Virtual" /><span><strong>Virtual</strong><small>Por videollamada</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="area">
+          <legend><span>02</span>Área jurídica</legend>
+          <div class="cards">
+            {areas.map((a) => <label class="card"><input type="radio" name="area" value={a.name} data-area-id={a.id} required /><span><strong>{a.name}</strong></span></label>)}
+            <label class="card"><input type="radio" name="area" value="No lo sé" /><span><strong>No lo sé</strong><small>El despacho le orientará</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="tipo">
+          <legend><span>03</span>Quién consulta</legend>
+          <div class="cards two">
+            <label class="card"><input type="radio" name="tipo" value="Persona" required /><span><strong>Una persona</strong></span></label>
+            <label class="card"><input type="radio" name="tipo" value="Empresa" data-tipo="empresa" /><span><strong>Una empresa</strong></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-step="disponibilidad">
+          <legend><span>04</span>Disponibilidad preferida</legend>
+          <div class="chips">
+            {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map((d) => <label class="chip"><input type="checkbox" name="dias" value={d} /><span>{d}</span></label>)}
+          </div>
+          <div class="chips">
+            {['Mañana', 'Tarde', 'Indiferente'].map((f) => <label class="chip"><input type="radio" name="franja" value={f} checked={f === 'Indiferente'} /><span>{f}</span></label>)}
+          </div>
+          <p class="hint">Es orientativo: el despacho le propondrá día y hora.</p>
+        </fieldset>
+
+        <fieldset data-step="contacto">
+          <legend><span>05</span>Datos de contacto</legend>
+          <div class="fields">
+            <label class="field full"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required maxlength="80" /></label>
+            <label class="field"><span>Teléfono</span><input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" /></label>
+            <label class="field"><span>Correo electrónico <em>(opcional)</em></span><input name="correo" type="email" autocomplete="email" maxlength="100" /></label>
+          </div>
+          <div class="chips" role="group" aria-label="Medio de contacto preferido">
+            <span class="chips-l">Prefiere que le contacten por</span>
+            {['Llamada', 'WhatsApp', 'Correo'].map((m) => <label class="chip"><input type="radio" name="medio" value={m} checked={m === 'Llamada'} /><span>{m}</span></label>)}
+          </div>
+        </fieldset>
+
+        <div class="warn">
+          <strong>No incluya detalles de su asunto.</strong> No necesitamos documentos, números de expediente ni información delicada para agendar la consulta.
+        </div>
+        <label class="check"><input type="checkbox" name="privacidad" value="Acepta" required /><span>He leído la <a href="/privacidad/" target="_blank">información sobre privacidad</a> y acepto que mis datos se usen solo para gestionar esta solicitud.</span></label>
+        <p class="error" data-form-error role="alert" hidden></p>
+        <button class="btn btn-ink submit" type="submit" data-submit>Enviar solicitud</button>
+        <p class="legal">Enviar esta solicitud no supone una cita confirmada ni establece una relación profesional con el despacho. Le contactaremos para confirmar si podemos atender su asunto y fijar la consulta.</p>
+      </form>
+
+      <aside class="side">
+        <div class="side-box">
+          <p class="mono-label">Qué ocurre después</p>
+          <ol>
+            <li><span>01</span>Recibimos su solicitud y le enviamos confirmación en pantalla.</li>
+            <li><span>02</span>El despacho le contacta por el medio que prefiera para confirmar si puede atender el asunto y fijar día y hora.</li>
+            <li><span>03</span>En la consulta se escucha su caso y se le explican las opciones.</li>
+          </ol>
+        </div>
+        <div class="side-box">
+          <p class="mono-label">Contacto directo</p>
+          <p>Guayaquil, Ecuador</p>
+          <p class="muted">Consultas presenciales y por videollamada.</p>
+          <Pending label="TELÉFONO Y CORREO DE CONTACTO DIRECTO" />
+        </div>
+      </aside>
+    </div>
+  </section>
+  <script>import '../../scripts/consulta';</script>
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  fieldset { margin: 0 0 2.4rem; padding: 0; border: 0; min-width: 0; }
+  legend { display: flex; gap: .9rem; align-items: baseline; margin-bottom: 1rem; padding: 0; font: 400 1.7rem/1.1 var(--serif); }
+  legend span { font: 500 .7rem var(--mono); color: var(--bronze-deep); letter-spacing: .12em; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .card { position: relative; display: block; cursor: pointer; }
+  .card input, .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .card > span { display: grid; gap: .25rem; min-height: 4.2rem; padding: 1rem 1.1rem 1rem 2.9rem; border: 1px solid var(--line-light); background: rgb(255 255 255 / .3); transition: border-color .3s, background-color .3s; }
+  .card > span::before { content: ''; position: absolute; left: 1.1rem; top: 1.25rem; width: .9rem; height: .9rem; border: 1px solid var(--muted-light); border-radius: 50%; transition: border-color .3s, box-shadow .3s; }
+  .card strong { font-weight: 500; font-size: .98rem; }
+  .card small { font-size: .82rem; color: var(--muted-light); }
+  .card:hover > span { border-color: var(--bronze-deep); }
+  .card input:checked + span { border-color: var(--text); background: rgb(255 255 255 / .65); }
+  .card input:checked + span::before { border-color: var(--text); box-shadow: inset 0 0 0 3px var(--ivory), inset 0 0 0 9px var(--text); }
+  .card input:focus-visible + span, .chip input:focus-visible + span { outline: 2px solid var(--bronze-deep); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .7rem; }
+  .chips-l { width: 100%; margin: .6rem 0 .1rem; font-size: .9rem; color: var(--muted-light); }
+  .chip { position: relative; cursor: pointer; }
+  .chip span { display: block; padding: .6rem 1rem; border: 1px solid var(--line-light); font-size: .9rem; transition: background-color .3s, color .3s, border-color .3s; }
+  .chip:hover span { border-color: var(--bronze-deep); }
+  .chip input:checked + span { background: var(--text); color: var(--ivory); border-color: var(--text); }
+  .hint { margin: .2rem 0 0; font-size: .85rem; color: var(--muted-light); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: .6rem; }
+  .field { display: grid; gap: .4rem; }
+  .field.full { grid-column: 1 / -1; }
+  .field span { font-size: .88rem; }
+  .field em { font-style: normal; color: var(--muted-light); }
+  .field input { min-height: 3.1rem; padding: 0 1rem; border: 1px solid var(--line-light); border-bottom-color: var(--text); background: rgb(255 255 255 / .45); font: inherit; color: var(--text); border-radius: 0; }
+  .field input:focus { outline: none; border-color: var(--text); background: #fff; }
+  .field input[aria-invalid='true'] { border-color: #9a3b2c; }
+  .warn { margin: 0 0 1.4rem; padding: 1rem 1.2rem; border-left: 2px solid var(--bronze-deep); background: rgb(255 255 255 / .35); font-size: .92rem; }
+  .check { display: flex; gap: .8rem; align-items: flex-start; margin-bottom: 1.6rem; font-size: .92rem; cursor: pointer; }
+  .check input { width: 1.1rem; height: 1.1rem; margin: .2rem 0 0; accent-color: var(--text); flex: none; }
+  .error { margin: 0 0 1rem; color: #9a3b2c; font-size: .92rem; }
+  .submit { border: 0; cursor: pointer; }
+  .submit[disabled] { opacity: .6; cursor: progress; }
+  .legal { margin: 1.2rem 0 0; max-width: 60ch; font-size: .82rem; color: var(--muted-light); }
+  .side { position: sticky; top: calc(var(--head) + 2rem); display: grid; gap: 1rem; }
+  .side-box { padding: 1.6rem; border: 1px solid var(--line-light); }
+  .mono-label { margin: 0 0 1rem; color: var(--bronze-deep); }
+  .side ol { list-style: none; margin: 0; padding: 0; }
+  .side li { display: grid; grid-template-columns: 2.4rem 1fr; padding: .7rem 0; border-top: 1px solid var(--line-light); font-size: .94rem; }
+  .side li span { font: 500 .7rem/1.9 var(--mono); color: var(--bronze-deep); }
+  .side p { margin: 0 0 .3rem; }
+  .muted { color: var(--muted-light); font-size: .9rem; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .side { position: static; } }
+  /* Progreso del formulario: fijo bajo la cabecera mientras se rellena */
+  .progress { position: sticky; top: var(--head); z-index: 5; margin: 0 0 2rem; padding: .7rem 0; background: rgb(236 230 218 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line-light); }
+  .progress ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; list-style: none; margin: 0; padding: 0; }
+  .progress li { position: relative; padding-top: .55rem; font-size: .78rem; color: var(--muted-light); transition: color .4s; }
+  .progress li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--line-light); }
+  .progress li::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--text); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+  .progress li.is-done { color: var(--text); }
+  .progress li.is-done::after { transform: scaleX(1); }
+  .progress span { display: block; font: 500 .62rem var(--mono); letter-spacing: .12em; color: var(--bronze-deep); }
+  @media (max-width: 560px) {
+    .fields { grid-template-columns: 1fr; }
+    .cards:not(.two) { grid-template-columns: 1fr; gap: .45rem; }
+    .cards:not(.two) .card > span { min-height: 0; padding: .8rem 1rem .8rem 2.7rem; }
+    .cards:not(.two) .card > span::before { top: 1.05rem; left: 1rem; }
+    .cards.two .card > span { padding: .9rem .8rem .9rem 2.4rem; }
+    .cards.two .card > span::before { left: .8rem; }
+    legend { font-size: 1.45rem; }
+    .progress li { font-size: .7rem; }
+  }
+</style>
