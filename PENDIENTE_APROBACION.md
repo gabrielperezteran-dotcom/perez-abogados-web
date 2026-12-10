@@ -81,6 +81,8 @@ Los demás plazos se describen como «breves» o «según el caso».
 **Otras comprobaciones:**
 - [ ] **Publicidad de servicios jurídicos:** comprobar que la web cumple el COFJ (art. 335) y el código de ética aplicable. La web no promete resultados ni publica casos.
 - [ ] **Aviso de privacidad** (`/privacidad/`): es un borrador según la LOPDP. Completar lo que está entre corchetes: responsable, plazo de conservación, contacto para ejercer derechos y transferencia internacional a Netlify.
+- [ ] **Aviso legal o condiciones de uso:** hoy solo existe la frase del pie («la información de este sitio es general y no constituye asesoramiento jurídico…»). Con los datos reales se puede añadir una página corta con: titular de la web, RUC, matrícula profesional de cada abogado, uso permitido de los contenidos y límites de responsabilidad. El despacho decide si la quiere y redacta o aprueba el texto.
+- [ ] **Derechos de las fotos:** las fotos definitivas deben ser propias del despacho. Cada abogado debe dar su autorización por escrito para publicar su imagen, porque es un dato personal según la LOPDP. Las fotos de banco de imágenes de la demo nunca salen en la web publicada.
 
 ## 4b. Marco normativo enlazado
 Cada área enlaza sus normas a la ficha oficial del catálogo de normativa del Gobierno (gob.ec/regulaciones), comprobadas una a una el 10/12/2026 (`src/data/normas.ts`). Sin enlace comprobado, y por eso se citan sin enlace: la LOSNCP y la normativa de la Superintendencia de Compañías.
