@@ -43,3 +43,9 @@ Para enseñar cómo quedará la web terminada existe una tercera versión con da
 - Ver en local: `npm run build:demo` y abrir `dist-demo/` (o `npm run dev:demo`, puerto 4323).
 - Datos ficticios: `src/data/demo.ts` (abogados, foto conjunta, WhatsApp) y los archivos `demo-*.md` de `src/content/` (llevan `demo: true`).
 - Lleva siempre la franja «Demostración · Datos y fotografías ficticios». **No se publica nunca**: la web real (`npm run build`) ignora todo lo marcado como demo.
+
+## Demo publicada en GitHub Pages
+
+- Enlace: https://gabrielperezteran-dotcom.github.io/perez-abogados-web/
+- Cada `git push` a `main` vuelve a publicar la demo solo (`.github/workflows/demo.yml`). Tarda 1-2 minutos.
+- En GitHub Pages el formulario de consulta no envía nada: para eso hace falta Netlify (la web real).
