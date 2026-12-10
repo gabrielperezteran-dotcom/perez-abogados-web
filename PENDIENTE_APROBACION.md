@@ -92,7 +92,9 @@ Cada área enlaza sus normas a la ficha oficial del catálogo de normativa del G
 - [ ] **Dirección de la web:** al publicar en Netlify, renombrar el sitio a `perez-abogados` (Site settings → Change site name) para que coincida con `https://perez-abogados.netlify.app`. Si se usa otra dirección o el dominio propio, cambiarla en `astro.config.mjs` (`site`) y volver a compilar. Esa dirección se usa para la imagen al compartir por WhatsApp, el enlace canónico y el sitemap.
 - [ ] **Datos estructurados para Google** (LegalService, servicios por área, FAQ): no llevan dirección, teléfono ni horario porque no están confirmados. Añadirlos en `src/pages/index.astro` cuando el despacho los dé.
 - [ ] **Imagen al compartir** (`public/og.jpg`) y **icono de móvil** (`public/apple-touch-icon.png`): usan el logo y el lema actuales. Si cambia el lema, hay que regenerarlos.
-- [ ] Quitar `noindex` cuando el despacho apruebe el contenido.
+- [ ] Quitar `noindex` cuando el despacho apruebe el contenido (y comprobar que robots.txt no bloquea nada).
+- [ ] **Al lanzar:** dar de alta el dominio en Google Search Console y enviar el sitemap; crear el Perfil de Empresa en Google como **empresa de área de servicio (sin dirección)**; decidir si se quiere analítica **sin cookies** (Netlify Analytics, Plausible o Cloudflare), y si es así actualizar la política de privacidad.
+- [ ] **Seguridad de las cuentas:** activar el doble factor en GitHub (obligatorio desde el 18-1-2027), Netlify y el registrador del dominio.
 - [ ] **Dos versiones:** `npm run build` genera la web publicable (sin marcas de pendiente); `npm run build:revision` genera la de revisión para el despacho, con todas las marcas [POR COMPLETAR] y las plantillas de publicación y de caso. Zips en `entrega/`.
 - [ ] Publicar los primeros artículos del Observatorio (gestor de contenidos).
 - [ ] Prueba en un móvil real y en Safari, y medición con Lighthouse.
